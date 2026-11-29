@@ -58,3 +58,6 @@ test_id_photo.png
 
 # Personal Claude Code permissions
 .claude/settings.local.json
+
+# Internal generated documents
+marketing/out/

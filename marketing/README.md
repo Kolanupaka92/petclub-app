@@ -9,7 +9,7 @@ Scripts that generate the PDFs served from `public/`. They live here, not in
 | `business-cards.py` | `public/PETclub-Business-Cards.pdf` |
 | `pricing.py` | `public/PETclub-Pricing.pdf` |
 | `pricing-brochure.py` | `public/petclub-pricing-brochure.pdf` |
-| `engineering-guide.py` | `public/petclub-engineering-guide.pdf` |
+| `engineering-guide.py` | `marketing/out/petclub-engineering-guide.pdf` (internal, not committed) |
 
 Run from the repo root, e.g. `python3 marketing/brochure.py` (needs `reportlab`).
 Photos are in `assets/`. The PDF names stay as they are because printed cards
