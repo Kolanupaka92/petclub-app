@@ -61,3 +61,7 @@ test_id_photo.png
 
 # Internal generated documents
 marketing/out/
+
+# Screen check output
+shots/
+preview-shots/

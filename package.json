@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "postinstall": "chmod +x node_modules/.bin/* 2>/dev/null || true",
     "test:e2e": "playwright test",
+    "screens": "node scripts/screens.mjs",
     "test:e2e:headed": "E2E_HEADED=1 playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report",
