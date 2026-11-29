@@ -1,3 +1,10 @@
+# [1.53.0](https://github.com/Kolanupaka92/petclub-app/compare/v1.52.1...v1.53.0) (2026-11-29)
+
+
+### Features
+
+* **ui:** premium batch A — welcome screen, branded dialogs, honest copy ([791ba72](https://github.com/Kolanupaka92/petclub-app/commit/791ba7299cf324b455f6c4b822cd21140366ddc4))
+
 ## [1.52.1](https://github.com/Kolanupaka92/petclub-app/compare/v1.52.0...v1.52.1) (2026-11-25)
 
 
