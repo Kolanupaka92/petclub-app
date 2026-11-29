@@ -1,3 +1,10 @@
+# [1.54.0](https://github.com/Kolanupaka92/petclub-app/compare/v1.53.0...v1.54.0) (2026-11-29)
+
+
+### Features
+
+* **ui:** premium batch B — one icon set and shared design tokens ([62c37ed](https://github.com/Kolanupaka92/petclub-app/commit/62c37ede12cfc139f52dcdbc400183c6a1e511f9))
+
 # [1.53.0](https://github.com/Kolanupaka92/petclub-app/compare/v1.52.1...v1.53.0) (2026-11-29)
 
 
