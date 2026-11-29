@@ -262,6 +262,36 @@ const DocUploadBox = ({ preview, onFile, onClear, accept = "image/*", label, hin
 /* ══════════════════════════════════════════
    MAIN LOGIN COMPONENT
 ══════════════════════════════════════════ */
+/** One sign-up option on the welcome screen. */
+function RoleCard({ r, id, onPick }) {
+  return (
+      <button type="button"
+        id={id}
+        data-role={r.id.toLowerCase()}
+        onClick={() => onPick(r.id)}
+        className="w-full flex items-center gap-3.5 p-4 rounded-2xl border-2 border-gray-100 bg-white hover:shadow-md transition-all group text-left"
+        onMouseEnter={e => e.currentTarget.style.borderColor = r.border}
+        onMouseLeave={e => e.currentTarget.style.borderColor = "#f1f5f9"}>
+        <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 shadow-sm transition-transform group-hover:scale-105"
+          style={{background: r.bg, border: `2px solid ${r.border}`}}>
+          {r.icon}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-bold text-gray-900 text-sm">{r.label}</span>
+            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+              r.instant ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-amber-50 border-amber-200 text-amber-700"
+            }`}>{r.instant ? "✅ Instant" : "⏳ 24–48h review"}</span>
+          </div>
+          <p className="text-xs text-gray-400 mt-0.5 truncate">{r.tagline}</p>
+        </div>
+        <svg className="w-4 h-4 text-gray-300 group-hover:text-gray-500 transition-colors shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+  );
+}
+
 export default function Login({ onLogin, initialHint, onHome }) {
   /* Brand logo — clickable (back to landing) when onHome is provided. */
   const Brand = ({ dark = false, className = "" }) => {
@@ -287,6 +317,10 @@ export default function Login({ onLogin, initialHint, onHome }) {
   const [loginMethod, setLoginMethod] = useState("phone"); // "phone" | "email"
   const [otp, setOtp]       = useState(["","","","","",""]);
   const [role, setRole]     = useState(null);
+  // Customers see "Create account" only; professional sign-up opens on request
+  // or when the landing page's "Join as Pro" sends the professional hint.
+  const [showPros, setShowPros] = useState(initialHint === "professional");
+  const pickRole = (id) => { setMode("signup"); setRole(id); setStep("phone"); setErr(""); };
   const [loading, setLoading] = useState(false);
   const [err, setErr]       = useState("");
   const [shake, setShake]   = useState(false);
@@ -744,35 +778,26 @@ export default function Login({ onLogin, initialHint, onHome }) {
                 <div className="flex-1 h-px bg-gray-200" />
               </div>
 
-              <div id="role-picker">
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Create Account — Choose your role</p>
-                <div className="space-y-2.5">
-                  {ROLES.map(r => (
-                    <button key={r.id} type="button"
-                      id={initialHint === "professional" && !r.instant ? `role-first-pro` : undefined}
-                      onClick={() => { setMode("signup"); setRole(r.id); setStep("phone"); setErr(""); }}
-                      className="w-full flex items-center gap-3.5 p-4 rounded-2xl border-2 border-gray-100 bg-white hover:shadow-md transition-all group text-left"
-                      onMouseEnter={e => e.currentTarget.style.borderColor = r.border}
-                      onMouseLeave={e => e.currentTarget.style.borderColor = "#f1f5f9"}>
-                      <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 shadow-sm transition-transform group-hover:scale-105"
-                        style={{background: r.bg, border: `2px solid ${r.border}`}}>
-                        {r.icon}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-gray-900 text-sm">{r.label}</span>
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                            r.instant ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-amber-50 border-amber-200 text-amber-700"
-                          }`}>{r.instant ? "✅ Instant" : "⏳ 24–48h review"}</span>
-                        </div>
-                        <p className="text-xs text-gray-400 mt-0.5 truncate">{r.tagline}</p>
-                      </div>
-                      <svg className="w-4 h-4 text-gray-300 group-hover:text-gray-500 transition-colors shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                      </svg>
-                    </button>
-                  ))}
-                </div>
+              <div id="role-picker" className="space-y-3">
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">New to PETclub?</p>
+                {ROLES.filter(r => r.instant).map(r => (
+                  <RoleCard key={r.id} r={r} onPick={pickRole} />
+                ))}
+
+                {!showPros ? (
+                  <button type="button" onClick={() => setShowPros(true)}
+                    className="w-full text-sm font-semibold text-gray-500 hover:text-orange-600 py-2 transition-colors">
+                    Are you a pet professional? <span className="text-orange-600">Join as a pro →</span>
+                  </button>
+                ) : (
+                  <div className="pt-2 space-y-2.5">
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Join as a pet professional</p>
+                    {ROLES.filter(r => !r.instant).map((r, i) => (
+                      <RoleCard key={r.id} r={r} onPick={pickRole}
+                        id={i === 0 ? "role-first-pro" : undefined} />
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}

@@ -510,7 +510,7 @@ export default function LandingPage({ onGetStarted }) {
           </div>
           <div style={{ display: "flex", gap: 32, flexWrap: "wrap", justifyContent: "center", position: "relative" }}>
             <div style={{ position: "absolute", top: 28, left: "16%", right: "16%", height: 1, background: `linear-gradient(90deg, transparent, ${AMBER}44, transparent)`, pointerEvents: "none" }}/>
-            <HowStep num={1} icon="🔍" title="Choose a service" body="Pick from 5 certified service types near you — filter by rating, availability, and specialty. Free to sign up in 60 seconds." />
+            <HowStep num={1} icon="🔍" title="Choose a service" body="Pick from 5 service types — grooming, training, walking, boarding or vet care. We match you with the nearest verified pro. Free to sign up in 60 seconds." />
             <HowStep num={2} icon="📅" title="Confirm your booking" body="Pick a time, add your pet's health notes, and pay securely. Instant confirmation with pro contact details." />
             <HowStep num={3} icon="📍" title="Track live until arrival" body="Watch your provider move on a real-time map. Get notified when they're 10 minutes out — then earn loyalty credits." />
           </div>
@@ -534,9 +534,9 @@ export default function LandingPage({ onGetStarted }) {
             <WinCard icon="🔒" title="Verified reviews only"
               body="Every rating on our platform comes from a completed, paid booking. No fake 5-star farms, no anonymous drops. What you read is what the pro actually delivered."
               highlight="No fake ratings" />
-            <WinCard icon="💰" title="Transparent earnings — 70% to pros"
-              body="We publish our rate openly: pros keep 70% of every booking. No hidden deductions, no surge penalties. Other platforms hide their cut. We don't."
-              highlight="70 / 30 split — published" />
+            <WinCard icon="💰" title="Pros paid fairly — 70% of every booking"
+              body="The person caring for your pet keeps 70% of what you pay. Fair pay keeps experienced pros on the platform, so you get the same trusted faces again."
+              highlight="Published 70 / 30 split" />
             <WinCard icon="🌐" title="No app download required"
               body="Works in any browser on any device. Unlike apps that force a download before you can book, PETclub runs instantly — iPhone, Android, or desktop."
               highlight="Book in 60 seconds" />

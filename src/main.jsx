@@ -33,6 +33,7 @@ import { loadSession, saveSession, clearSession } from "./utils/storage.js";
 import { clearToken, api, logout } from "./api.js";
 import { initPushNotifications } from "./firebase.js";
 import { clearGpsDb } from "./utils/gpsBuffer.js";
+import { DialogHost } from "./components/Dialog.jsx";
 
 /* ── Error Boundary ─────────────────────────────────────────────────────────
  * Catches render errors in any child component and shows a friendly recovery
@@ -461,6 +462,7 @@ createRoot(document.getElementById("root")).render(
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <Root />
+        <DialogHost />
       </QueryClientProvider>
     </ErrorBoundary>
   </StrictMode>

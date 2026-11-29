@@ -8,6 +8,7 @@ import WhatsAppFAB from "../../components/WhatsAppFAB.jsx";
 import ChatModal from "../../components/ChatModal.jsx";
 import { fmtDate, fmtTime, rIcon, rColor, rAccent, sColor, aStatusLabel, getIdTypes, ROLE_CONFIG } from "../../shared/proData.js";
 import { Bdg, Modal, Inp, Sel, Txta, Spinner, EmptyState, StatCard, PhotoUpload, PawLogo } from "../../shared/ui.jsx";
+import { dialog } from "../../components/Dialog.jsx";
 
 /* ── Countdown Timer (Uber-style request expiry) ── */
 const CountdownTimer = ({ deadline }) => {
@@ -686,7 +687,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                             {/* Emergency cancel — professional unable to attend */}
                             <button
                               onClick={async () => {
-                                if (!window.confirm("Cancel this booking? The customer will be notified and we'll find them another professional. Only use this for genuine emergencies.")) return;
+                                if (!(await dialog.confirm({ title: "Cancel this booking?", message: "The customer will be notified and we'll find them another professional. Only use this for genuine emergencies.", confirmLabel: "Cancel booking", cancelLabel: "Keep booking", danger: true }))) return;
                                 try {
                                   await api.cancelBooking(b.id, "Professional unable to attend");
                                   stopLocationSharing();
@@ -778,7 +779,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                             <button
                               disabled={noShowLoading === b.id}
                               onClick={async () => {
-                                if (!window.confirm(`Mark customer as no-show? ${currencySymbol}${isIndia ? "300" : "5"} cancellation fee will apply and remainder will be refunded.`)) return;
+                                if (!(await dialog.confirm({ title: "Mark customer as no-show?", message: `A ${currencySymbol}${isIndia ? "300" : "5"} cancellation fee will apply and the remainder will be refunded.`, confirmLabel: "Mark no-show", danger: true }))) return;
                                 setNoShowLoading(b.id);
                                 try {
                                   await api.markNoShow(b.id);
@@ -804,7 +805,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                         <button
                           disabled={noShowLoading === b.id}
                           onClick={async () => {
-                            if (!window.confirm(`Mark customer as no-show? ${currencySymbol}${isIndia ? "300" : "5"} cancellation fee will apply.`)) return;
+                            if (!(await dialog.confirm({ title: "Mark customer as no-show?", message: `A ${currencySymbol}${isIndia ? "300" : "5"} cancellation fee will apply.`, confirmLabel: "Mark no-show", danger: true }))) return;
                             setNoShowLoading(b.id);
                             try {
                               await api.markNoShow(b.id);

@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { api } from "../../api.js";
 import { fmtDate, fmtTime, rIcon, rColor, sColor, aStatusLabel, roleLabel } from "../../shared/proData.js";
 import { Bdg, Modal, Inp, Sel, Txta, Spinner, EmptyState, StatCard, PawLogo } from "../../shared/ui.jsx";
+import { dialog } from "../../components/Dialog.jsx";
 
 /* ══════════════════════════════════════════════
    ADMIN DASHBOARD
@@ -725,11 +726,11 @@ export const AdminDashboard = ({ session, onLogout }) => {
                           <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-xs text-amber-700 font-medium">⚠️ No ID documents uploaded yet</div>
                         );
                         const openDoc = async (path) => {
-                          if (!path) return alert("No document uploaded for this field.");
+                          if (!path) return dialog.notify({ title: "No document uploaded", message: "This field has no file yet." });
                           try {
                             const r = await api.getSignedDocUrl(path);
                             window.open(r.url, "_blank", "noopener,noreferrer");
-                          } catch { alert("Could not load document. Please try again."); }
+                          } catch { dialog.notify({ title: "Could not load document", message: "Please try again." }); }
                         };
                         return (
                           <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4 space-y-2">
@@ -1220,8 +1221,13 @@ export const AdminDashboard = ({ session, onLogout }) => {
                     {b.status !== "cancelled" && b.status !== "completed" && (
                       <button
                         onClick={async () => {
-                          const reason = window.prompt("Reason for cancellation (shown to customer):");
-                          if (reason === null) return; // user dismissed
+                          const reason = await dialog.prompt({
+                            title: "Cancel this booking?",
+                            message: "The reason is shown to the customer.",
+                            placeholder: "Reason for cancellation",
+                            confirmLabel: "Cancel booking", cancelLabel: "Keep booking", danger: true,
+                          });
+                          if (reason === null) return; // dismissed
                           try {
                             await api.cancelBooking(b.id, reason);
                             setBookings(prev => prev.map(bk => bk.id === b.id
@@ -1998,7 +2004,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                     {hasPending && (
                       <button
                         onClick={async () => {
-                          if (!window.confirm(`Mark all pending earnings for ${user?.name} as paid?`)) return;
+                          if (!(await dialog.confirm({ title: "Mark earnings as paid?", message: `All pending earnings for ${user?.name || "this professional"} will be marked as paid.`, confirmLabel: "Mark as paid" }))) return;
                           try {
                             await api.adminMarkPaid(p.prof_id);
                             showToast("✅ Marked as paid");

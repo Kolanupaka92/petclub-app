@@ -1,5 +1,6 @@
 // Author: Sai Kolanupaka
 import { useState, useRef } from "react";
+import { dialog } from "../components/Dialog.jsx";
 
 /* ── Shared UI ── */
 export const PawLogo = ({ sz = 36 }) => (
@@ -78,7 +79,7 @@ export const PhotoUpload = ({ value, onChange, label = "Upload photo", hint = "J
   const handle = e => {
     const f = e.target.files?.[0];
     if (!f) return;
-    if (f.size > 5 * 1024 * 1024) { alert("File too large — max 5 MB"); return; }
+    if (f.size > 5 * 1024 * 1024) { dialog.notify({ title: "File too large", message: "Please choose a file under 5 MB." }); return; }
     const r = new FileReader();
     r.onload = ev => onChange(ev.target.result, f.name);
     r.readAsDataURL(f);
