@@ -15,7 +15,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.utils import ImageReader
 
 # Real pet photos (Pexels — free for commercial use, no attribution)
-ASSETS = os.path.dirname(os.path.abspath(__file__)) + "/brochure-assets"
+ASSETS = os.path.dirname(os.path.abspath(__file__)) + "/assets"
 IMG_DOG_HERO     = ASSETS + "/dog-hero.jpg"
 IMG_CAT_HERO     = ASSETS + "/cat-hero.jpg"
 IMG_CAT_GROOMING = ASSETS + "/cat-grooming.jpg"
@@ -548,7 +548,7 @@ def draw_promise_panel(c):
 # ══════════════════════════════════════════════════════════════════════════
 
 def build_brochure():
-    out_path = r"C:\Users\14697\petclub-app\public\PETclub-Brochure.pdf"
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "PETclub-Brochure.pdf")
     c = canvas.Canvas(out_path, pagesize=landscape(A4))
     c.setTitle("PETclub - Paw Care at Your Doorstep")
     c.setAuthor("PETclub")

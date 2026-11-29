@@ -3,6 +3,7 @@
 PETclub Pricing Brochure Generator
 Generates a professional A4 PDF brochure for at-home pet grooming services.
 """
+import os
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.colors import HexColor, white, black
 from reportlab.lib.units import mm
@@ -212,7 +213,7 @@ def draw_footer(c):
 
 
 def build_brochure():
-    out_path = r"C:\Users\14697\petclub-app\public\petclub-pricing-brochure.pdf"
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "petclub-pricing-brochure.pdf")
     c = canvas.Canvas(out_path, pagesize=A4)
     c.setTitle("PETclub - Pet Grooming Price List")
     c.setAuthor("PETclub")

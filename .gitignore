@@ -55,3 +55,6 @@ test_id_photo.png
 /*.pptx
 /*.key
 /*.odp
+
+# Personal Claude Code permissions
+.claude/settings.local.json

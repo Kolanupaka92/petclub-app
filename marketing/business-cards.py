@@ -305,7 +305,7 @@ PEOPLE = [
 
 
 def build():
-    out = r"C:\Users\14697\petclub-app\public\PETclub-Business-Cards.pdf"
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "PETclub-Business-Cards.pdf")
     c = canvas.Canvas(out, pagesize=A4)
     c.setTitle("PETclub - Business Cards")
     c.setAuthor("PETclub")

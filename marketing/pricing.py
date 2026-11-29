@@ -2,7 +2,7 @@
 """
 PETclub Pricing Brochure — Tri-fold A4 landscape with REAL pet photos.
 All images are from Pexels (free for commercial use, no attribution required).
-Original photos cached in public/brochure-assets/.
+Original photos cached in marketing/assets/.
 """
 import io
 import os
@@ -36,8 +36,8 @@ WHITE       = white
 PAGE_W, PAGE_H = landscape(A4)
 PANEL_W = PAGE_W / 3
 
-# ── Image paths (downloaded to brochure-assets/) ─────────────────────────
-ASSETS = os.path.dirname(os.path.abspath(__file__)) + "/brochure-assets"
+# ── Image paths (in marketing/assets/) ─────────────────────────
+ASSETS = os.path.dirname(os.path.abspath(__file__)) + "/assets"
 IMG_DOG_HERO     = ASSETS + "/dog-hero.jpg"      # 2 golden puppies
 IMG_CAT_HERO     = ASSETS + "/cat-hero.jpg"      # cute kitten
 IMG_CAT_GROOMING = ASSETS + "/cat-grooming.jpg"  # cat being groomed
@@ -555,7 +555,7 @@ def draw_qr_panel(c):
 # ══════════════════════════════════════════════════════════════════════════
 
 def build():
-    out = r"C:\Users\14697\petclub-app\public\PETclub-Pricing.pdf"
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "PETclub-Pricing.pdf")
     c = canvas.Canvas(out, pagesize=landscape(A4))
     c.setTitle("PETclub - Grooming Price List")
     c.setAuthor("PETclub")

@@ -2,7 +2,7 @@
 """
 PETclub Engineering Reference Guide — PDF Generator
 Run: python generate_guide.py
-Output: public/petclub-engineering-guide.pdf
+Output: public/petclub-engineering-guide.pdf (run: python3 marketing/engineering-guide.py)
 """
 
 from reportlab.lib.pagesizes import A4
@@ -215,7 +215,7 @@ def sp(n=4):
 
 # ── BUILD ────────────────────────────────────────────────────────
 def build():
-    out = 'C:/Users/14697/petclub-app/public/petclub-engineering-guide.pdf'
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "petclub-engineering-guide.pdf")
     doc = SimpleDocTemplate(
         out, pagesize=A4,
         leftMargin=15*mm, rightMargin=15*mm,
