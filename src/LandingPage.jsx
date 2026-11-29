@@ -1,5 +1,6 @@
 // Author: Sai Kolanupaka
 import { useRef, useState, useEffect } from "react";
+import { Icon } from "./components/Icon.jsx";
 
 /* ─────────────────────────────────────────────
    PETclub Public Landing Page  v3.0
@@ -118,12 +119,12 @@ function PhoneMockup() {
           <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "8px 10px 14px", background: "linear-gradient(to top, rgba(0,0,0,0.90) 0%, rgba(0,0,0,0.6) 70%, transparent 100%)", zIndex: 10 }}>
             <div style={{ background: "rgba(255,255,255,0.97)", borderRadius: 18, padding: "11px 13px", boxShadow: "0 8px 32px rgba(0,0,0,0.45)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div style={{ width: 38, height: 38, borderRadius: 12, flexShrink: 0, background: `linear-gradient(135deg, ${ORANGE}, ${ORANGE2})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19 }}>✂️</div>
+                <div style={{ width: 38, height: 38, borderRadius: 12, flexShrink: 0, background: `linear-gradient(135deg, ${ORANGE}, ${ORANGE2})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19, color: "white" }}><Icon name="grooming" size={18} /></div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#374151" }}>Sai Krishna · Groomer</div>
                   <div style={{ fontSize: 13, fontWeight: 900, color: ORANGE, lineHeight: 1.2 }}>10 min away{".".repeat(dots)}</div>
                 </div>
-                <div style={{ width: 32, height: 32, borderRadius: 10, flexShrink: 0, background: `linear-gradient(135deg, ${ORANGE}, ${ORANGE2})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, boxShadow: `0 4px 12px ${ORANGE}55` }}>📞</div>
+                <div style={{ width: 32, height: 32, borderRadius: 10, flexShrink: 0, background: `linear-gradient(135deg, ${ORANGE}, ${ORANGE2})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, boxShadow: `0 4px 12px ${ORANGE}55`, color: "white" }}><Icon name="phone" size={15} /></div>
               </div>
               <div style={{ marginTop: 9, background: "#f1f5f9", borderRadius: 6, height: 5, overflow: "hidden" }}>
                 <div style={{ height: "100%", width: "65%", background: `linear-gradient(90deg, ${ORANGE}, ${ORANGE2})`, borderRadius: 6, animation: "progress 3s ease-in-out infinite alternate" }}/>
@@ -157,7 +158,7 @@ function ServiceCard({ icon, title, desc, badge, badgeColor, isNew }) {
       {isNew && (
         <div style={{ position: "absolute", top: 14, right: 14, fontSize: 9, fontWeight: 700, background: "rgba(34,197,94,0.12)", color: "#16a34a", border: "1px solid rgba(34,197,94,0.3)", borderRadius: 20, padding: "2px 8px" }}>NEW</div>
       )}
-      <div style={{ fontSize: 34, marginBottom: 12 }}>{icon}</div>
+      <div style={{ width: 52, height: 52, borderRadius: 16, background: `${ORANGE}14`, border: `1px solid ${ORANGE}33`, display: "flex", alignItems: "center", justifyContent: "center", color: ORANGE2, marginBottom: 16 }}><Icon name={icon} size={26} strokeWidth={1.8} /></div>
       <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 7 }}>
         <span style={{ fontSize: 14, fontWeight: 800, color: "#1a0500" }}>{title}</span>
         {badge && (
@@ -173,7 +174,7 @@ function ServiceCard({ icon, title, desc, badge, badgeColor, isNew }) {
 function HowStep({ num, icon, title, body }) {
   return (
     <div style={{ flex: "1 1 200px", minWidth: 0, textAlign: "center", padding: "0 8px" }}>
-      <div style={{ width: 56, height: 56, borderRadius: 18, background: `linear-gradient(135deg, ${ORANGE}22, ${AMBER}11)`, border: `2px solid ${ORANGE}44`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, margin: "0 auto 16px" }}>{icon}</div>
+      <div style={{ width: 56, height: 56, borderRadius: 18, background: `linear-gradient(135deg, ${ORANGE}22, ${AMBER}11)`, border: `2px solid ${ORANGE}44`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, margin: "0 auto 16px", color: "#fdba74" }}><Icon name={icon} size={26} strokeWidth={1.8} /></div>
       <div style={{ fontSize: 11, fontWeight: 700, color: AMBER, letterSpacing: 1.5, marginBottom: 6, textTransform: "uppercase" }}>Step {num}</div>
       <h3 style={{ fontSize: 16, fontWeight: 800, color: "white", margin: "0 0 10px", lineHeight: 1.3 }}>{title}</h3>
       <p style={{ fontSize: 13, color: "#c2956a", lineHeight: 1.65, margin: 0 }}>{body}</p>
@@ -186,7 +187,7 @@ function TrustCard({ icon, title, body, accent }) {
   const col = accent || ORANGE;
   return (
     <div style={{ flex: "1 1 220px", minWidth: 0, background: "white", border: `1px solid ${col}22`, borderRadius: 20, padding: "28px 24px", borderTop: `3px solid ${col}`, boxShadow: `0 4px 20px ${col}0f` }}>
-      <div style={{ fontSize: 34, marginBottom: 14 }}>{icon}</div>
+      <div style={{ width: 52, height: 52, borderRadius: 16, background: `${col}14`, border: `1px solid ${col}33`, display: "flex", alignItems: "center", justifyContent: "center", color: col, marginBottom: 16 }}><Icon name={icon} size={26} strokeWidth={1.8} /></div>
       <h3 style={{ fontSize: 15, fontWeight: 800, color: "#1a0500", margin: "0 0 10px", lineHeight: 1.3 }}>{title}</h3>
       <p style={{ fontSize: 12, color: "#92400e", lineHeight: 1.65, margin: 0 }}>{body}</p>
     </div>
@@ -210,7 +211,7 @@ function WinCard({ icon, title, body, highlight }) {
       }}
     >
       <div style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
-        <div style={{ width: 44, height: 44, borderRadius: 14, background: `${ORANGE}18`, border: `1px solid ${ORANGE}33`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>{icon}</div>
+        <div style={{ width: 44, height: 44, borderRadius: 14, background: `${ORANGE}18`, border: `1px solid ${ORANGE}33`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0, color: ORANGE2 }}><Icon name={icon} size={22} strokeWidth={1.9} /></div>
         <div>
           <h3 style={{ fontSize: 14, fontWeight: 800, color: "#1a0500", margin: "0 0 6px", lineHeight: 1.3 }}>{title}</h3>
           <p style={{ fontSize: 12, color: "#92400e", lineHeight: 1.65, margin: "0 0 10px" }}>{body}</p>
@@ -443,7 +444,7 @@ export default function LandingPage({ onGetStarted }) {
                 style={{ padding: "16px 34px", background: `linear-gradient(135deg, ${ORANGE}, ${ORANGE2})`, color: "white", fontWeight: 900, fontSize: 15, border: "none", borderRadius: 16, cursor: "pointer", boxShadow: `0 8px 32px ${ORANGE}55`, transition: "transform 0.15s, box-shadow 0.15s" }}
                 onMouseOver={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = `0 14px 40px ${ORANGE}77`; }}
                 onMouseOut={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = `0 8px 32px ${ORANGE}55`; }}
-              >Book a Service 🐾</button>
+              >Book a Service →</button>
               <button
                 onClick={scrollToHow}
                 style={{ padding: "16px 28px", background: "rgba(255,255,255,0.12)", color: "white", fontWeight: 700, fontSize: 15, border: "1px solid rgba(255,255,255,0.25)", borderRadius: 16, cursor: "pointer", transition: "background 0.15s", backdropFilter: "blur(8px)" }}
@@ -484,15 +485,15 @@ export default function LandingPage({ onGetStarted }) {
             <p style={{ fontSize: 14, color: "#92400e", margin: 0 }}>All at-home or doorstep. No travel, no stress — for you or your pet.</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 14 }}>
-            <ServiceCard icon="✂️" title="Grooming" badge="At Your Doorstep"
+            <ServiceCard icon="grooming" title="Grooming" badge="At Your Doorstep"
               desc="Full bath, haircut, nail trim & ear cleaning for dogs and cats. Certified groomers come to your door — no travel stress for you or your pet." />
-            <ServiceCard icon="🐕‍🦺" title="Dog Training"
+            <ServiceCard icon="training" title="Dog Training"
               desc="Obedience, behavior correction, agility & puppy socialization — certified trainers come to you for at-home sessions." />
-            <ServiceCard icon="🦮" title="Dog Walking" isNew
+            <ServiceCard icon="walking" title="Dog Walking" isNew
               desc="GPS-tracked daily or scheduled walks by verified handlers. Live map so you watch exactly where your dog is." />
-            <ServiceCard icon="🏠" title="Pet Boarding" isNew
+            <ServiceCard icon="boarding" title="Pet Boarding" isNew
               desc="Cage-free home boarding with verified hosts — for dogs & cats. Daily photo updates guaranteed." />
-            <ServiceCard icon="🏥" title="Vet Care" badge="Cats too!" badgeColor="#8b5cf6"
+            <ServiceCard icon="vet" title="Vet Care" badge="Cats too!" badgeColor="#8b5cf6"
               desc="In-home vet visits, vaccinations & digital health records for cats and dogs. No clinic trip needed." />
           </div>
         </div>
@@ -510,9 +511,9 @@ export default function LandingPage({ onGetStarted }) {
           </div>
           <div style={{ display: "flex", gap: 32, flexWrap: "wrap", justifyContent: "center", position: "relative" }}>
             <div style={{ position: "absolute", top: 28, left: "16%", right: "16%", height: 1, background: `linear-gradient(90deg, transparent, ${AMBER}44, transparent)`, pointerEvents: "none" }}/>
-            <HowStep num={1} icon="🔍" title="Choose a service" body="Pick from 5 service types — grooming, training, walking, boarding or vet care. We match you with the nearest verified pro. Free to sign up in 60 seconds." />
-            <HowStep num={2} icon="📅" title="Confirm your booking" body="Pick a time, add your pet's health notes, and pay securely. Instant confirmation with pro contact details." />
-            <HowStep num={3} icon="📍" title="Track live until arrival" body="Watch your provider move on a real-time map. Get notified when they're 10 minutes out — then earn loyalty credits." />
+            <HowStep num={1} icon="search" title="Choose a service" body="Pick from 5 service types — grooming, training, walking, boarding or vet care. We match you with the nearest verified pro. Free to sign up in 60 seconds." />
+            <HowStep num={2} icon="calendar" title="Confirm your booking" body="Pick a time, add your pet's health notes, and pay securely. Instant confirmation with pro contact details." />
+            <HowStep num={3} icon="navigate" title="Track live until arrival" body="Watch your provider move on a real-time map. Get notified when they're 10 minutes out — then earn loyalty credits." />
           </div>
         </div>
       </section>
@@ -528,19 +529,19 @@ export default function LandingPage({ onGetStarted }) {
             <p style={{ fontSize: 14, color: "#92400e", margin: 0 }}>Features other platforms haven't built yet.</p>
           </div>
           <div style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
-            <WinCard icon="📍" title="Live GPS on every booking"
+            <WinCard icon="location" title="Live GPS on every booking"
               body="Not just for walking — every groomer, trainer, and vet visit shows a live map from the moment they leave. Other apps send a text. We show you a dot."
               highlight="Unique to PETclub" />
-            <WinCard icon="🔒" title="Verified reviews only"
+            <WinCard icon="verified" title="Verified reviews only"
               body="Every rating on our platform comes from a completed, paid booking. No fake 5-star farms, no anonymous drops. What you read is what the pro actually delivered."
               highlight="No fake ratings" />
-            <WinCard icon="💰" title="Pros paid fairly — 70% of every booking"
+            <WinCard icon="wallet" title="Pros paid fairly — 70% of every booking"
               body="The person caring for your pet keeps 70% of what you pay. Fair pay keeps experienced pros on the platform, so you get the same trusted faces again."
               highlight="Published 70 / 30 split" />
-            <WinCard icon="🌐" title="No app download required"
+            <WinCard icon="web" title="No app download required"
               body="Works in any browser on any device. Unlike apps that force a download before you can book, PETclub runs instantly — iPhone, Android, or desktop."
               highlight="Book in 60 seconds" />
-            <WinCard icon="💬" title="Real human support on WhatsApp"
+            <WinCard icon="chat" title="Real human support on WhatsApp"
               body={`Questions before or after a booking? Chat directly with our team on WhatsApp — not a bot, not a ticket queue. Mon–Sat, 9 AM–8 PM ${region === "US" ? "CT" : "IST"}.`}
               highlight="Mon–Sat support" />
           </div>
@@ -572,13 +573,13 @@ export default function LandingPage({ onGetStarted }) {
           </div>
           <div style={{ flex: "1 1 280px", minWidth: 0, display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
             {[
-              { icon: "💰", label: "Every Booking",  pts: "Earn credits"  },
-              { icon: "⭐", label: "Write a Review",  pts: "+50"       },
-              { icon: "👥", label: "Refer a Friend",  pts: "+200"      },
-              { icon: "🎁", label: "Free Essential Bath", pts: "1,000 credits" },
+              { icon: "credits", label: "Every Booking",  pts: "Earn credits"  },
+              { icon: "star", label: "Write a Review",  pts: "+50"       },
+              { icon: "users", label: "Refer a Friend",  pts: "+200"      },
+              { icon: "rewards", label: "Free Essential Bath", pts: "1,000 credits" },
             ].map(item => (
               <div key={item.label} style={{ flex: "1 1 120px", background: DARK3, border: "1px solid rgba(34,197,94,0.15)", borderRadius: 16, padding: "18px 14px", textAlign: "center" }}>
-                <div style={{ fontSize: 28, marginBottom: 8 }}>{item.icon}</div>
+                <div style={{ display: "flex", justifyContent: "center", marginBottom: 10, color: "#4ade80" }}><Icon name={item.icon} size={26} strokeWidth={1.8} /></div>
                 <div style={{ fontSize: 11, color: "#c2956a", fontWeight: 600, marginBottom: 6 }}>{item.label}</div>
                 <div style={{ fontSize: 13, fontWeight: 800, color: "#4ade80" }}>{item.pts}</div>
               </div>
@@ -597,13 +598,13 @@ export default function LandingPage({ onGetStarted }) {
             </h2>
           </div>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
-            <TrustCard icon="🛡️" title="Rigorous Verification" accent={ORANGE}
+            <TrustCard icon="shield" title="Rigorous Verification" accent={ORANGE}
               body="Every professional submits a government ID plus their certification license. Our admin team manually reviews and approves within 48 hours — no shortcuts, ever." />
-            <TrustCard icon="📍" title="Live GPS Tracking" accent="#3b82f6"
+            <TrustCard icon="location" title="Live GPS Tracking" accent="#3b82f6"
               body="From the moment your provider starts their journey, you watch them move on a real-time map. Distance, ETA, and a direct call button — all one tap away." />
-            <TrustCard icon="📋" title="Pet Health Profiles" accent="#8b5cf6"
+            <TrustCard icon="records" title="Pet Health Profiles" accent="#8b5cf6"
               body="Attach vaccination records, allergy notes, and vet history to every booking. Your provider arrives fully briefed — no forms to fill in on the doorstep." />
-            <TrustCard icon="🔐" title="Booking Protection" accent="#22c55e"
+            <TrustCard icon="lock" title="Booking Protection" accent="#22c55e"
               body="Every completed booking is covered. If a session is cut short for safety or a pro cancels on the day, you get a full refund — automatically, no questions asked." />
           </div>
         </div>
@@ -620,12 +621,12 @@ export default function LandingPage({ onGetStarted }) {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
             {[
-              { icon: "🎖️", title: "Founding member badge", body: "Join before public launch and keep a founding-member badge on your profile — a permanent thank-you for backing us early." },
-              { icon: "🏆", title: "Loyalty rewards from day one", body: "Earn credits on every booking from your very first visit. Hit 1,000 credits and your Free Essential Bath is on us." },
-              { icon: "📍", title: "First pick of local pros", body: "Early members are matched first with the nearest verified groomers, vets, trainers, walkers and boarders." },
+              { icon: "verified", title: "Founding member badge", body: "Join before public launch and keep a founding-member badge on your profile — a permanent thank-you for backing us early." },
+              { icon: "trophy", title: "Loyalty rewards from day one", body: "Earn credits on every booking from your very first visit. Hit 1,000 credits and your Free Essential Bath is on us." },
+              { icon: "location", title: "First pick of local pros", body: "Early members are matched first with the nearest verified groomers, vets, trainers, walkers and boarders." },
             ].map(({ icon, title, body }) => (
               <div key={title} style={{ background: "white", border: `1px solid ${ORANGE}22`, borderRadius: 20, padding: "28px 24px", borderTop: `3px solid ${ORANGE}`, boxShadow: `0 4px 20px ${ORANGE}0f` }}>
-                <div style={{ fontSize: 30, marginBottom: 14 }}>{icon}</div>
+                <div style={{ width: 48, height: 48, borderRadius: 14, background: `${ORANGE}14`, border: `1px solid ${ORANGE}33`, display: "flex", alignItems: "center", justifyContent: "center", color: ORANGE2, marginBottom: 16 }}><Icon name={icon} size={24} strokeWidth={1.8} /></div>
                 <div style={{ fontSize: 15, fontWeight: 800, color: "#1a0500", marginBottom: 8 }}>{title}</div>
                 <p style={{ fontSize: 14, color: "#92400e", lineHeight: 1.7, margin: 0 }}>{body}</p>
               </div>
@@ -643,7 +644,7 @@ export default function LandingPage({ onGetStarted }) {
       }}>
         <GlowOrb top="50%" left="50%" size={600} color={ORANGE} opacity={0.12} />
         <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center", position: "relative", zIndex: 1 }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>🐾</div>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 16, color: "#fdba74" }}><Icon name="paw" size={44} strokeWidth={1.6} /></div>
           <h2 style={{ fontSize: "clamp(26px, 3.5vw, 40px)", fontWeight: 900, color: "white", margin: "0 0 16px", lineHeight: 1.15 }}>
             Are you a groomer, trainer,{" "}
             <span style={{ color: "#fed7aa" }}>walker, or vet?</span>
@@ -683,7 +684,7 @@ export default function LandingPage({ onGetStarted }) {
             style={{ padding: "18px 48px", background: `linear-gradient(135deg, ${ORANGE}, ${ORANGE2})`, color: "white", fontWeight: 900, fontSize: 16, border: "none", borderRadius: 18, cursor: "pointer", boxShadow: `0 12px 40px ${ORANGE}55`, transition: "transform 0.15s" }}
             onMouseOver={e => e.currentTarget.style.transform = "translateY(-2px)"}
             onMouseOut={e => e.currentTarget.style.transform = "translateY(0)"}
-          >Book a Service — Free 🐾</button>
+          >Book a Service — Free →</button>
           <p style={{ fontSize: 11, color: "#5c3010", marginTop: 20 }}>
             Secure · No credit card required · Available everywhere
           </p>
@@ -719,7 +720,7 @@ export default function LandingPage({ onGetStarted }) {
               onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(34,197,94,0.6)"; e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.boxShadow = "0 12px 32px rgba(34,197,94,0.12)"; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(34,197,94,0.25)"; e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}
             >
-              <div style={{ width: 52, height: 52, borderRadius: 16, background: "rgba(34,197,94,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, flexShrink: 0 }}>💬</div>
+              <div style={{ width: 52, height: 52, borderRadius: 16, background: "rgba(34,197,94,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, flexShrink: 0 }}><span style={{ color: "#4ade80", display: "flex" }}><Icon name="chat" size={24} /></span></div>
               <div style={{ textAlign: "center", minWidth: 0, width: "100%" }}>
                 <p style={{ fontSize: 11, fontWeight: 700, color: "#4ade80", letterSpacing: 1.5, textTransform: "uppercase", margin: "0 0 6px" }}>WhatsApp</p>
                 <p style={{ fontSize: "clamp(14px,3.5vw,16px)", fontWeight: 800, color: "white", margin: "0 0 4px" }}>+1 609 721 5754</p>
@@ -732,7 +733,7 @@ export default function LandingPage({ onGetStarted }) {
               onMouseEnter={e => { e.currentTarget.style.borderColor = `${ORANGE}88`; e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.boxShadow = `0 12px 32px ${ORANGE}18`; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = `${ORANGE}33`; e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}
             >
-              <div style={{ width: 52, height: 52, borderRadius: 16, background: `${ORANGE}18`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, flexShrink: 0 }}>✉️</div>
+              <div style={{ width: 52, height: 52, borderRadius: 16, background: `${ORANGE}18`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, flexShrink: 0 }}><span style={{ color: ORANGE, display: "flex" }}><Icon name="mail" size={24} /></span></div>
               <div style={{ textAlign: "center", minWidth: 0, width: "100%" }}>
                 <p style={{ fontSize: 11, fontWeight: 700, color: ORANGE, letterSpacing: 1.5, textTransform: "uppercase", margin: "0 0 6px" }}>Email Support</p>
                 <p style={{ fontSize: "clamp(12px,3.2vw,15px)", fontWeight: 800, color: "white", margin: "0 0 4px", wordBreak: "break-all" }}>support@mypetclub.app</p>
@@ -745,7 +746,7 @@ export default function LandingPage({ onGetStarted }) {
               onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(251,191,36,0.6)"; e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.boxShadow = "0 12px 32px rgba(251,191,36,0.10)"; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(251,191,36,0.25)"; e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}
             >
-              <div style={{ width: 52, height: 52, borderRadius: 16, background: "rgba(251,191,36,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, flexShrink: 0 }}>🤝</div>
+              <div style={{ width: 52, height: 52, borderRadius: 16, background: "rgba(251,191,36,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, flexShrink: 0 }}><span style={{ color: "#fbbf24", display: "flex" }}><Icon name="pro" size={24} /></span></div>
               <div style={{ textAlign: "center", minWidth: 0, width: "100%" }}>
                 <p style={{ fontSize: 11, fontWeight: 700, color: "#fbbf24", letterSpacing: 1.5, textTransform: "uppercase", margin: "0 0 6px" }}>Partnerships & Press</p>
                 <p style={{ fontSize: "clamp(14px,3.5vw,15px)", fontWeight: 800, color: "white", margin: "0 0 4px" }}>Let's work together</p>

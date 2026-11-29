@@ -15,17 +15,18 @@
  *   and is used directly without swapping.
  *
  * QA checklist:
- * ✅ Call professional button  — tel: link with pro phone
- * ✅ ID Verified badge         — in header alongside live indicator
- * ✅ Distance chip             — haversine km, updates on every GPS tick
- * ✅ No-key fallback           — branded animated card when VITE_MAPPLS_KEY unset
- * ✅ Waiting-for-location UI   — gentle pulse while pro hasn't shared yet
- * ✅ ETA pill                  — Mappls Route Advanced API, updates on every GPS tick
- * ✅ Animated SVG route        — SMIL-animated polyline via Mappls Polyline
- * ✅ Dual markers              — customer home pin + animated SVG pro marker
- * ✅ Bounds auto-fit           — fitBounds after both markers present
+ * Call professional button  — tel: link with pro phone
+ * ID Verified badge         — in header alongside live indicator
+ * Distance chip             — haversine km, updates on every GPS tick
+ * No-key fallback           — branded animated card when VITE_MAPPLS_KEY unset
+ * Waiting-for-location UI   — gentle pulse while pro hasn't shared yet
+ * ETA pill                  — Mappls Route Advanced API, updates on every GPS tick
+ * Animated SVG route        — SMIL-animated polyline via Mappls Polyline
+ * Dual markers              — customer home pin + animated SVG pro marker
+ * Bounds auto-fit           — fitBounds after both markers present
  */
 import { useEffect, useRef, useState, useCallback } from "react";
+import { Glyph } from "./Icon.jsx";
 
 const _stripBom = (v) => (v || '').replace(/^﻿/, '').trim();
 const BASE    = _stripBom(import.meta.env.VITE_API_URL) || "https://api.mypetclub.app/api";
@@ -74,6 +75,18 @@ function haversineKm(p1, p2) {
   return +(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))).toFixed(1);
 }
 
+/* Lucide icon shapes for map markers (markers are SVG images, so no React here). */
+const MARKER_PATHS = {
+  "✂️": "<circle cx=\"6\" cy=\"6\" r=\"3\"></circle><path d=\"M8.12 8.12 12 12\"></path><path d=\"M20 4 8.12 15.88\"></path><circle cx=\"6\" cy=\"18\" r=\"3\"></circle><path d=\"M14.8 14.8 20 20\"></path>",
+  "🐕‍🦺": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"></path><path d=\"M22 10v6\"></path><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"></path>",
+  "🏥": "<path d=\"M11 2v2\"></path><path d=\"M5 2v2\"></path><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\"></path><path d=\"M8 15a6 6 0 0 0 12 0v-3\"></path><circle cx=\"20\" cy=\"10\" r=\"2\"></circle>",
+  "🦮": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"></path><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"></path><path d=\"M16 17h4\"></path><path d=\"M4 13h4\"></path>",
+  "🏠": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"></path><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"></path>",
+  "👤": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"></path><circle cx=\"12\" cy=\"7\" r=\"4\"></circle>",
+};
+const markerIcon = (emoji, x, y, size) =>
+  `<g transform="translate(${x - size / 2} ${y - size / 2}) scale(${size / 24})" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${MARKER_PATHS[emoji] || MARKER_PATHS["👤"]}</g>`;
+
 /* ── SVG data-URL for animated pro marker (SMIL animation, no CSS keyframes needed) ── */
 function makeProSvgUrl(color, emoji) {
   const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
@@ -85,7 +98,7 @@ function makeProSvgUrl(color, emoji) {
       <animate attributeName="r" values="18;20;18" dur="2s" repeatCount="indefinite"/>
     </circle>
     <circle cx="28" cy="28" r="16" fill="white" opacity="0.15"/>
-    <text x="28" y="34" text-anchor="middle" font-size="18">${emoji}</text>
+    ${markerIcon(emoji, 28, 28, 20)}
   </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgStr)}`;
 }
@@ -95,7 +108,7 @@ function makeCustSvgUrl() {
   const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
     <circle cx="22" cy="22" r="22" fill="#f97316" opacity="0.9"/>
     <circle cx="22" cy="22" r="18" fill="white" opacity="0.15"/>
-    <text x="22" y="28" text-anchor="middle" font-size="20">🏠</text>
+    ${markerIcon("🏠", 22, 22, 20)}
   </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgStr)}`;
 }
@@ -149,7 +162,7 @@ function NoKeyFallback({ svcType, svcColor }) {
             width:42, height:42, borderRadius:12, flexShrink:0,
             background:`linear-gradient(135deg, ${svcColor}, ${svcColor}cc)`,
             display:"flex", alignItems:"center", justifyContent:"center", fontSize:20,
-          }}>{SVC_ICON[svcType] || "👤"}</div>
+          }}><Glyph e={SVC_ICON[svcType] || "👤"} /></div>
           <div style={{ flex:1 }}>
             <div style={{ fontSize:11, fontWeight:700, color:"#374151" }}>
               Your {SVC_LABEL[svcType] || "Professional"} is
@@ -387,7 +400,7 @@ export default function TrackingMapMappls({ booking, onClose }) {
             backdropFilter:"blur(10px)", border:"1px solid rgba(255,255,255,0.1)",
             display:"flex", alignItems:"center", gap:8, zIndex:10,
           }}>
-            <span style={{ fontSize:14 }}>📍</span>
+            <span style={{ fontSize:14 }}><Glyph e="📍" /></span>
             <div>
               <div style={{ color:"#fff", fontWeight:800, fontSize:12 }}>{distanceKm} km away</div>
               <div style={{ color:"rgba(255,255,255,0.45)", fontSize:10 }}>Nearest verified pro</div>
@@ -420,7 +433,7 @@ function Header({ proName, svcIcon, booking, onClose, statusDot }) {
       <div style={{ flex:1, minWidth:0 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
           <span style={{ color:"#fff", fontWeight:800, fontSize:15, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
-            {svcIcon} {proName}
+            <Glyph e={svcIcon} /> {proName}
           </span>
           <span style={{
             background:"#16a34a", color:"white", fontSize:9, fontWeight:800,
@@ -468,7 +481,7 @@ function BottomBar({ proName, proPhone, svcColor, eta, distanceKm }) {
         <div style={{ textAlign:"center" }}>
           <div style={{ color:"rgba(255,255,255,0.4)", fontSize:9, fontWeight:800,
             letterSpacing:1.5, textTransform:"uppercase", marginBottom:2 }}>Status</div>
-          <div style={{ color: svcColor, fontSize:13, fontWeight:800 }}>En Route 🚗</div>
+          <div style={{ color: svcColor, fontSize:13, fontWeight:800 }}>En Route <Glyph e="🚗" /></div>
         </div>
         {distanceKm !== null && <>
           <div style={{ width:1, height:36, background:"rgba(255,255,255,0.1)" }}/>
@@ -491,7 +504,7 @@ function BottomBar({ proName, proPhone, svcColor, eta, distanceKm }) {
             whiteSpace:"nowrap",
           }}
         >
-          📞 Call {proName}
+          <Glyph e="📞" /> Call {proName}
         </a>
       ) : (
         <div style={{
@@ -499,7 +512,7 @@ function BottomBar({ proName, proPhone, svcColor, eta, distanceKm }) {
           fontWeight:700, fontSize:12, borderRadius:16, padding:"14px 16px",
           flexShrink:0, whiteSpace:"nowrap",
         }}>
-          📞 No phone
+          <Glyph e="📞" /> No phone
         </div>
       )}
     </div>

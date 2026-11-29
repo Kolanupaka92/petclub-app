@@ -115,13 +115,13 @@ export const initPhoneAuth = async (containerId = 'recaptcha-container') => {
     // Render reCAPTCHA — no hard timeout so slow networks (India 3G) don't auto-fail.
     await _recaptchaVerifier.render();
 
-    console.info('[PhoneAuth] ✅ Initialized successfully');
+    console.info('[PhoneAuth] Initialized successfully');
     return true;
   } catch (e) {
     const code = e.code || '';
     console.error('[PhoneAuth] Init failed:', e.message, code);
     if (code === 'auth/operation-not-allowed') {
-      console.error('[PhoneAuth] ⚠️  Enable Phone sign-in: Firebase Console → Authentication → Sign-in method → Phone → Enable');
+      console.error('[PhoneAuth]  Enable Phone sign-in: Firebase Console → Authentication → Sign-in method → Phone → Enable');
     }
     _auth = null;
     _recaptchaVerifier = null;
@@ -241,7 +241,7 @@ export const initPushNotifications = async () => {
     }
 
     await api.saveFcmToken(token).catch(() => {});
-    console.info('[FCM] Push notifications enabled ✅');
+    console.info('[FCM] Push notifications enabled');
 
     onMessage(messaging, (payload) => {
       const { title, body } = payload.notification || {};

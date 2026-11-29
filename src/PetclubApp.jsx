@@ -31,6 +31,7 @@ import {
 import { Spinner, Skeleton, SkeletonCard, Bdg, Modal, Fld, Inp, Sel, Txta, Stars, Toast } from "./features/customer/ui.jsx";
 import PlansView from "./features/customer/PlansView.jsx";
 import { openRazorpayCheckout } from "./firebase.js";
+import { Glyph } from "./components/Icon.jsx";
 
 // Lazy-load heavy map component (Mapbox GL is ~500 KB)
 const TrackingMap = lazy(() => import("./components/TrackingMap.jsx"));
@@ -284,7 +285,7 @@ export default function PetclubApp({ session, onLogout }) {
       }
       setPets(prev => [...prev, newPet]);
       setModal(null); setForm({});
-      showToast(`${data.name} added! 🐾`);
+      showToast(`${data.name} added!`);
     } catch { showToast("Failed to save pet", "error"); }
   };
 
@@ -307,7 +308,7 @@ export default function PetclubApp({ session, onLogout }) {
       if (apiMode) { await api.updatePet(activePetId, data); }
       setPets(prev => prev.map(p => p.id === activePetId ? { ...p, ...data } : p));
       setModal(null); setForm({});
-      showToast("Pet profile updated! 🐾");
+      showToast("Pet profile updated!");
     } catch (e) { showToast(e.message || "Failed to update pet", "error"); }
   };
 
@@ -381,7 +382,7 @@ export default function PetclubApp({ session, onLogout }) {
       setForm(saved?.email_verification_required ? { verifyEmail: newEmail } : {});
       setEditAddrMeta({ lat: null, lng: null, postalCode: "", city: "", state: "" });
       setEditEmailErr("");
-      showToast(saved?.email_verification_required ? "Saved. Confirm your new email to finish." : "Profile updated! ✅");
+      showToast(saved?.email_verification_required ? "Saved. Confirm your new email to finish." : "Profile updated!");
     } catch (e) { showToast(e.message || "Failed to update", "error"); }
   };
 
@@ -392,7 +393,7 @@ export default function PetclubApp({ session, onLogout }) {
       await api.rateBooking(ratingModal.bookingId, ratingVal, ratingReview);
       setRatedBookings(prev => new Set([...prev, ratingModal.bookingId]));
       setRatingModal(null); setRatingVal(0); setRatingReview("");
-      showToast("⭐ Thanks! +50 PETclub Credits earned!");
+      showToast("Thanks! +50 PETclub Credits earned!");
       // Refresh loyalty balance in background
       refreshLoyalty();
     } catch (e) { showToast(e.message || "Failed to submit rating", "error"); }
@@ -476,7 +477,7 @@ export default function PetclubApp({ session, onLogout }) {
       if (!res.success) throw new Error(res.error || "Could not save records");
       // Force the pet-detail view to refetch vet records so the new entries appear.
       setLoadedPetRecs(prev => { const next = new Set(prev); next.delete(healthScan.petId); return next; });
-      showToast(`✅ Saved ${res.records.length} health record${res.records.length === 1 ? "" : "s"}!`);
+      showToast(`Saved ${res.records.length} health record${res.records.length === 1 ? "" : "s"}!`);
       setHealthScan(null);
     } catch (e) {
       setHealthScan(s => ({ ...s, step: "review", error: e.message || "Could not save records" }));
@@ -579,7 +580,7 @@ export default function PetclubApp({ session, onLogout }) {
       setBookingAddrErr("");
       setBookingForm({ service_type:"", service_name:"", pet_size:"", addons:[], pet_id:"", date:"", time:"10:00", address:"", city:"", notes:"", amount:"", coupon_code:"" });
       setView("bookings");
-      showToast("✅ Booking placed! Finding your professional…");
+      showToast("Booking placed! Finding your professional…");
     } catch (e) { showToast(e.message || "Failed to book", "error"); }
     setBookingLoading(false);
   };
@@ -619,9 +620,9 @@ export default function PetclubApp({ session, onLogout }) {
       description: b.service_name || b.service_type,
       onSuccess: (result) => {
         setPayLoading(null);
-        if (result?.offline) { showToast("💳 In-app payments coming soon — pay at service.", "success"); return; }
+        if (result?.offline) { showToast("In-app payments coming soon — pay at service.", "success"); return; }
         markBookingPaid(b.id);
-        showToast("✅ Payment successful!");
+        showToast("Payment successful!");
       },
       onFailure: (e) => {
         setPayLoading(null);
@@ -646,12 +647,12 @@ export default function PetclubApp({ session, onLogout }) {
         <div className="flex items-center gap-2">
           <button onClick={() => { setShowNotifs(v => !v); if (unreadCount > 0) { api.markNotificationsRead().then(() => { setUnreadCount(0); setNotifications(prev => prev.map(n => ({ ...n, read_at: n.read_at || new Date().toISOString() }))); }).catch(() => {}); } }}
             className="relative w-10 h-10 rounded-2xl bg-gray-100 flex items-center justify-center text-lg hover:bg-orange-50 active:scale-95 transition-all">
-            🔔
+            <Glyph e="🔔" />
             {unreadCount > 0 && <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white flex items-center justify-center text-[8px] font-black text-white">{unreadCount > 9 ? "9+" : unreadCount}</span>}
           </button>
           <button onClick={() => setModal("reminders")}
             className="relative w-10 h-10 rounded-2xl bg-gray-100 flex items-center justify-center text-lg hover:bg-orange-50 active:scale-95 transition-all">
-            📋
+            <Glyph e="📋" />
             {allUpcoming.length > 0 && <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-orange-400 rounded-full ring-2 ring-white" />}
           </button>
         </div>
@@ -670,8 +671,8 @@ export default function PetclubApp({ session, onLogout }) {
               className="flex-1 flex flex-col items-center py-2 transition-all">
               <div className={`flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl transition-all ${active ? "bg-orange-50" : ""}`}>
                 <span className="relative">
-                  <span className={`text-xl block transition-all ${active ? "scale-110" : "opacity-50"}`}>{n.icon}</span>
-                  {n.badge ? <span className="absolute -top-1 -right-2 bg-red-500 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center">{n.badge}</span> : null}
+                  <span className={`text-xl block transition-all ${active ? "scale-110" : "opacity-50"}`}><Glyph e={n.icon} /></span>
+                  {n.badge ? <span className="absolute -top-1 -right-2 bg-red-500 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center"><Glyph e={n.badge} /></span> : null}
                 </span>
                 <span className={`text-[11px] font-bold transition-colors ${active ? "text-orange-500" : "text-gray-400"}`}>{n.label}</span>
               </div>
@@ -714,7 +715,7 @@ export default function PetclubApp({ session, onLogout }) {
             {myBookings.length > 0 && <p className="text-xs text-gray-400 mt-0.5">{myBookings.length} total booking{myBookings.length!==1?"s":""}</p>}
           </div>
           <div className="flex gap-2">
-            <button onClick={refreshBookings} className="text-xs font-semibold text-gray-400 border border-gray-200 w-9 h-9 rounded-xl flex items-center justify-center hover:bg-gray-50 active:scale-95 transition-all">🔄</button>
+            <button onClick={refreshBookings} className="text-xs font-semibold text-gray-400 border border-gray-200 w-9 h-9 rounded-xl flex items-center justify-center hover:bg-gray-50 active:scale-95 transition-all"><Glyph e="🔄" /></button>
             <button onClick={() => { setBookingStep(1); setModal("bookService"); }}
               className="text-xs font-bold bg-orange-500 text-white px-4 py-2 rounded-xl hover:bg-orange-600 active:scale-95 transition-all shadow-orange">+ Book</button>
           </div>
@@ -739,7 +740,7 @@ export default function PetclubApp({ session, onLogout }) {
 
         {myBookings.length === 0 ? (
           <div className="text-center py-16">
-            <div className="text-5xl mb-4">📅</div>
+            <div className="text-5xl mb-4"><Glyph e="📅" /></div>
             <div className="font-bold text-gray-700 text-base mb-1">No bookings yet</div>
             <div className="text-sm text-gray-400 mb-5">Book grooming, walking, training, boarding, or vet care</div>
             <button onClick={() => { setBookingStep(1); setModal("bookService"); }}
@@ -763,7 +764,7 @@ export default function PetclubApp({ session, onLogout }) {
                   {/* Status bar */}
                   <div className={`px-4 py-2 flex items-center justify-between border-b ${s.cls}`}>
                     <div className="flex items-center gap-2 text-xs font-bold">
-                      <span>{s.icon}</span><span>{s.label}</span>
+                      <span><Glyph e={s.icon} /></span><span>{s.label}</span>
                       {(b.assignment_status === "searching" || b.assignment_status === "offered") && (
                         <span className="inline-block w-1.5 h-1.5 bg-current rounded-full animate-bounce ml-1"/>
                       )}
@@ -778,27 +779,27 @@ export default function PetclubApp({ session, onLogout }) {
 
                   <div className="p-4">
                     <div className="flex items-start gap-3 mb-2.5">
-                      <div className={`w-10 h-10 ${svcBg} rounded-xl flex items-center justify-center text-xl shrink-0`}>{svcIcon}</div>
+                      <div className={`w-10 h-10 ${svcBg} rounded-xl flex items-center justify-center text-xl shrink-0`}><Glyph e={svcIcon} /></div>
                       <div className="flex-1 min-w-0">
                         <div className="font-bold text-gray-800 leading-tight">{b.service_name || b.service_type}</div>
-                        {b.pets && <div className="text-xs text-gray-400 mt-0.5">🐾 {b.pets.name}</div>}
+                        {b.pets && <div className="text-xs text-gray-400 mt-0.5"><Glyph e="🐾" /> {b.pets.name}</div>}
                       </div>
                     </div>
                     {b.scheduled_at && (
-                      <div className="text-xs text-gray-500 mb-1 flex items-center gap-1.5"><span>📅</span><span>{fmtDate(b.scheduled_at)} at {new Date(b.scheduled_at).toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"})}</span></div>
+                      <div className="text-xs text-gray-500 mb-1 flex items-center gap-1.5"><span><Glyph e="📅" /></span><span>{fmtDate(b.scheduled_at)} at {new Date(b.scheduled_at).toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"})}</span></div>
                     )}
-                    {b.city && <div className="text-xs text-gray-500 flex items-center gap-1.5"><span>📍</span><span>{[b.address, b.city].filter(Boolean).join(", ")}</span></div>}
+                    {b.city && <div className="text-xs text-gray-500 flex items-center gap-1.5"><span><Glyph e="📍" /></span><span>{[b.address, b.city].filter(Boolean).join(", ")}</span></div>}
                     {/* Pro name + Track button when confirmed or on the way */}
                     {(b.assignment_status === "confirmed" || b.assignment_status === "on_the_way") && b.professional_profiles?.users?.name && (
                       <div className="mt-2 space-y-2">
                         <div className="flex items-center gap-2 bg-emerald-50 rounded-xl px-3 py-2">
-                          <span className="text-base">👤</span>
+                          <span className="text-base"><Glyph e="👤" /></span>
                           <div className="flex-1">
                             <div className="text-xs text-emerald-700 font-bold flex items-center gap-1">
                               {b.professional_profiles.users.name}
                               {b.professional_profiles.total_reviews > 0 && (
                                 <span className="text-amber-600 font-semibold">
-                                  ⭐ {parseFloat(b.professional_profiles.rating).toFixed(1)}
+                                  <Glyph e="⭐" /> {parseFloat(b.professional_profiles.rating).toFixed(1)}
                                   <span className="text-emerald-400 font-normal"> ({b.professional_profiles.total_reviews})</span>
                                 </span>
                               )}
@@ -806,18 +807,18 @@ export default function PetclubApp({ session, onLogout }) {
                             <div className="text-[10px] text-emerald-500">{b.service_type} · Confirmed</div>
                           </div>
                         </div>
-                        {/* 🚗 On the way banner */}
+                        {/* On the way banner */}
                         {b.assignment_status === "on_the_way" && (
                           <div className="flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2 mb-2">
                             <span className="inline-block w-2 h-2 bg-orange-500 rounded-full animate-bounce"/>
                             <span className="text-xs font-bold text-orange-700">Your professional is on the way!</span>
                           </div>
                         )}
-                        {/* 🗺️ Live track button */}
+                        {/* Live track button */}
                         <button
                           onClick={() => setTrackingBooking(b)}
                           className={`w-full flex items-center justify-center gap-2 ${b.assignment_status === "on_the_way" ? "bg-orange-500 hover:bg-orange-600" : "bg-violet-600 hover:bg-violet-700"} active:scale-[0.97] text-white font-bold text-xs py-2.5 rounded-xl transition-all shadow-md`}>
-                          <span className="text-sm">🗺️</span>
+                          <span className="text-sm"><Glyph e="🗺️" /></span>
                           {b.assignment_status === "on_the_way" ? "Track Live — On The Way!" : "Track Live"}
                           <span className="inline-block w-1.5 h-1.5 bg-green-400 rounded-full animate-bounce"/>
                         </button>
@@ -836,7 +837,7 @@ export default function PetclubApp({ session, onLogout }) {
                             setModal("bookService");
                           }}
                           className="w-full flex items-center justify-center gap-2 text-xs font-bold text-orange-600 border border-orange-200 bg-orange-50 rounded-xl py-2 hover:bg-orange-100 transition">
-                          🔁 Try Again — Pick a New Time
+                          <Glyph e="🔁" /> Try Again — Pick a New Time
                         </button>
                       </div>
                     )}
@@ -846,12 +847,12 @@ export default function PetclubApp({ session, onLogout }) {
                         onClick={() => handlePayNow(b)}
                         disabled={payLoading === b.id}
                         className="mt-3 w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.97] disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl transition-all shadow-md">
-                        {payLoading === b.id ? <Spinner sm /> : <>💳 Pay {currencySymbol}{parseFloat(b.total_amount || b.amount).toFixed(2)} Now</>}
+                        {payLoading === b.id ? <Spinner sm /> : <><Glyph e="💳" /> Pay {currencySymbol}{parseFloat(b.total_amount || b.amount).toFixed(2)} Now</>}
                       </button>
                     )}
                     {b.payment_status === "paid" && (
                       <div className="mt-3 flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-xl py-2">
-                        ✅ Paid
+                        <Glyph e="✅" /> Paid
                       </div>
                     )}
                     {/* Chat with provider — available once a pro is assigned */}
@@ -859,7 +860,7 @@ export default function PetclubApp({ session, onLogout }) {
                       <button
                         onClick={() => setChatBooking(b)}
                         className="mt-3 w-full flex items-center justify-center gap-2 text-xs font-bold text-blue-600 border border-blue-200 bg-blue-50 rounded-xl py-2 hover:bg-blue-100 transition">
-                        <span>💬</span> Chat with Provider
+                        <span><Glyph e="💬" /></span> Chat with Provider
                       </button>
                     )}
                     {/* Reschedule — only until 2 hours before the appointment (mirrors backend cutoff) */}
@@ -868,7 +869,7 @@ export default function PetclubApp({ session, onLogout }) {
                       <button
                         onClick={() => { setRescheduleDate(""); setRescheduleTime("10:00"); setRescheduleModal({ booking: b }); }}
                         className="mt-2 w-full flex items-center justify-center gap-2 text-xs font-semibold text-blue-600 border border-blue-200 bg-blue-50 rounded-xl py-2 hover:bg-blue-100 transition">
-                        📅 Reschedule
+                        <Glyph e="📅" /> Reschedule
                       </button>
                     )}
                     {/* Cancel booking — only for active (not yet completed/cancelled) */}
@@ -900,11 +901,11 @@ export default function PetclubApp({ session, onLogout }) {
                       <button
                         onClick={() => { setRatingModal({ bookingId: b.id, serviceName: b.service_name || b.service_type }); setRatingVal(0); setRatingReview(""); }}
                         className="mt-3 w-full text-center text-xs font-bold text-yellow-600 border border-yellow-200 bg-yellow-50 rounded-xl py-2 hover:bg-yellow-100 transition">
-                        ⭐ Rate this session
+                        <Glyph e="⭐" /> Rate this session
                       </button>
                     )}
                     {ratedBookings.has(b.id) && (
-                      <div className="mt-3 text-center text-xs text-gray-400 font-medium">✅ Thanks for your review!</div>
+                      <div className="mt-3 text-center text-xs text-gray-400 font-medium"><Glyph e="✅" /> Thanks for your review!</div>
                     )}
                     {/* Book Again for completed */}
                     {(b.status === "completed" || b.assignment_status === "completed") && (
@@ -916,7 +917,7 @@ export default function PetclubApp({ session, onLogout }) {
                           setModal("bookService");
                         }}
                         className="mt-2 w-full text-center text-xs font-bold text-orange-600 border border-orange-200 bg-orange-50 rounded-xl py-2 hover:bg-orange-100 transition">
-                        🔁 Book Again
+                        <Glyph e="🔁" /> Book Again
                       </button>
                     )}
                   </div>
@@ -940,7 +941,7 @@ export default function PetclubApp({ session, onLogout }) {
         <div className="absolute -left-8 bottom-0 w-40 h-40 bg-black/5 rounded-full pointer-events-none" />
         <div className="relative z-10">
           <p className="text-orange-100/80 text-[11px] font-semibold uppercase tracking-widest mb-1">{getGreeting()}</p>
-          <h1 className="text-3xl font-black text-white leading-tight mb-5">{firstName}! 👋</h1>
+          <h1 className="text-3xl font-black text-white leading-tight mb-5">{firstName}!</h1>
           {/* Stats row */}
           <div className="flex gap-2.5">
             {[
@@ -965,7 +966,7 @@ export default function PetclubApp({ session, onLogout }) {
           <div
             onClick={() => goTo("profile")}
             className="bg-gradient-to-r from-amber-50 to-orange-50 border border-orange-100 rounded-2xl px-4 py-3 flex items-center gap-3 cursor-pointer active:scale-[0.98] transition-all shadow-sm">
-            <span className="text-2xl">🏆</span>
+            <span className="text-2xl text-orange-500"><Glyph e="🏆" /></span>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-orange-600 uppercase tracking-wide">PETclub Credits</p>
               <p className="text-sm font-black text-gray-900">
@@ -994,10 +995,10 @@ export default function PetclubApp({ session, onLogout }) {
           return (
             <button onClick={() => goTo("bookings")}
               className={`w-full rounded-2xl p-4 text-left flex items-center gap-3 border-2 transition-all active:scale-[0.98] ${isLive ? "bg-orange-50 border-orange-300 shadow-orange-100 shadow-md" : "bg-emerald-50 border-emerald-200"}`}>
-              <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 ${isLive ? "bg-orange-100" : "bg-emerald-100"}`}>{svcIcon}</div>
+              <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 ${isLive ? "bg-orange-100" : "bg-emerald-100"}`}><Glyph e={svcIcon} /></div>
               <div className="flex-1 min-w-0">
                 <p className={`font-bold text-sm ${isLive ? "text-orange-700" : "text-emerald-700"}`}>
-                  {isLive ? "🚗 Pro on the way!" : "✅ Upcoming Booking"}
+                  {isLive ? "Pro on the way!" : "Upcoming Booking"}
                 </p>
                 <p className="text-xs text-gray-600 truncate mt-0.5">{next.service_name || next.service_type}{next.scheduled_at ? ` · ${fmtDate(next.scheduled_at)}` : ""}</p>
               </div>
@@ -1023,7 +1024,7 @@ export default function PetclubApp({ session, onLogout }) {
                   setModal("bookService");
                 }}
                 className={`${s.bg} rounded-2xl p-3 text-left transition-all active:scale-[0.96] hover:opacity-90 relative overflow-hidden group`}>
-                <div className="text-xl mb-1.5 leading-none">{s.icon}</div>
+                <div className={`text-xl mb-1.5 leading-none ${s.tc}`}><Glyph e={s.icon} /></div>
                 <div className={`font-extrabold text-[11px] leading-tight ${s.tc}`}>{s.label}</div>
                 <div className="text-[10px] text-gray-400 mt-0.5 leading-snug">{s.desc}</div>
               </button>
@@ -1050,7 +1051,7 @@ export default function PetclubApp({ session, onLogout }) {
                 return (
                   <button key={b.id} onClick={() => goTo("bookings")}
                     className="w-full bg-white rounded-2xl border border-gray-100 shadow-card p-3.5 flex items-center gap-3 text-left hover:border-orange-100 transition-all active:scale-[0.98]">
-                    <div className={`w-11 h-11 ${svcColor} rounded-xl flex items-center justify-center text-xl shrink-0`}>{svcIcon}</div>
+                    <div className={`w-11 h-11 ${svcColor} rounded-xl flex items-center justify-center text-xl shrink-0`}><Glyph e={svcIcon} /></div>
                     <div className="flex-1 min-w-0">
                       <div className="font-bold text-gray-800 text-sm truncate">{b.service_name || b.service_type}</div>
                       {b.scheduled_at && <div className="text-xs text-gray-400 mt-0.5">{fmtDate(b.scheduled_at)}</div>}
@@ -1077,7 +1078,7 @@ export default function PetclubApp({ session, onLogout }) {
               {pets.map(p => (
                 <button key={p.id} onClick={() => openPet(p.id)}
                   className="shrink-0 bg-white rounded-2xl border border-gray-100 shadow-card hover:shadow-card-hover hover:border-orange-100 p-3 text-center w-24 transition-all active:scale-[0.95]">
-                  <div className="text-4xl mb-1.5">{speciesEmoji(p.species)}</div>
+                  <div className="text-4xl mb-1.5"><Glyph e={speciesEmoji(p.species)} /></div>
                   <div className="text-xs font-bold text-gray-800 truncate">{p.name}</div>
                   <div className="text-[10px] text-gray-400 mt-0.5 truncate">{p.breed.length > 8 ? p.breed.slice(0,8)+"…" : p.breed}</div>
                 </button>
@@ -1094,7 +1095,7 @@ export default function PetclubApp({ session, onLogout }) {
         {/* No pets CTA */}
         {pets.length === 0 && !loadingPets && (
           <div className="bg-white rounded-3xl border-2 border-dashed border-orange-200 p-8 text-center">
-            <div className="text-5xl mb-3">🐾</div>
+            <div className="text-5xl mb-3"><Glyph e="🐾" /></div>
             <h3 className="font-extrabold text-gray-900 mb-1">Add your first pet</h3>
             <p className="text-gray-400 text-sm mb-5">Track grooming, vet visits & more.</p>
             <button onClick={() => { setForm({species:"dog"}); setModal("addPet"); }}
@@ -1109,7 +1110,7 @@ export default function PetclubApp({ session, onLogout }) {
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <span className="text-lg">💉</span>
+                <span className="text-lg"><Glyph e="💉" /></span>
                 <h2 className="font-extrabold text-gray-900">Upcoming ({allUpcoming.length})</h2>
               </div>
               <button
@@ -1147,7 +1148,7 @@ export default function PetclubApp({ session, onLogout }) {
 
       {pets.length > 1 && (
         <div className="relative mb-4">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300">🔍</span>
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300"><Glyph e="🔍" /></span>
           <input type="search" placeholder="Search pets…" value={search} onChange={e => setSearch(e.target.value)}
             className="w-full border border-gray-200 rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-orange-400 bg-white" />
         </div>
@@ -1155,7 +1156,7 @@ export default function PetclubApp({ session, onLogout }) {
 
       {filteredPets.length === 0 ? (
         <div className="text-center py-16 text-gray-300">
-          <div className="text-5xl mb-3">🐾</div>
+          <div className="text-5xl mb-3"><Glyph e="🐾" /></div>
           <div className="font-bold text-gray-500">{search ? "No pets found" : "No pets yet"}</div>
           {!search && <button onClick={() => { setForm({species:"dog"}); setModal("addPet"); }} className="mt-4 btn-primary px-8 py-2.5 rounded-2xl text-sm w-auto inline-flex">Add your first pet</button>}
         </div>
@@ -1168,7 +1169,7 @@ export default function PetclubApp({ session, onLogout }) {
                 className="w-full text-left bg-white rounded-2xl border border-gray-100 shadow-card hover:shadow-card-hover hover:border-orange-100 transition-all active:scale-[0.98] overflow-hidden">
                 <div className="flex items-center gap-4 p-4">
                   <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-4xl shrink-0 ${p.species==="dog" ? "bg-gradient-to-br from-orange-50 to-amber-100" : "bg-gradient-to-br from-purple-50 to-pink-100"}`}>
-                    {speciesEmoji(p.species)}
+                    <Glyph e={speciesEmoji(p.species)} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h2 className="font-extrabold text-gray-900 text-base">{p.name}</h2>
@@ -1177,7 +1178,7 @@ export default function PetclubApp({ session, onLogout }) {
                       {cnt > 0
                         ? <span className="text-[10px] font-bold bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">{cnt} record{cnt!==1?"s":""}</span>
                         : <span className="text-[10px] font-semibold text-gray-300 italic">No records yet</span>}
-                      {p.weight && <span className="text-[10px] font-bold bg-blue-50 text-blue-400 px-2 py-0.5 rounded-full">⚖️ {p.weight}</span>}
+                      {p.weight && <span className="text-[10px] font-bold bg-blue-50 text-blue-400 px-2 py-0.5 rounded-full"><Glyph e="⚖️" /> {p.weight}</span>}
                     </div>
                   </div>
                   <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${p.species==="dog" ? "bg-orange-50 text-orange-400" : "bg-purple-50 text-purple-400"}`}>→</div>
@@ -1201,21 +1202,21 @@ export default function PetclubApp({ session, onLogout }) {
         </button>
         <div className={`rounded-2xl p-5 mb-4 ${pet.species==="dog"?"bg-gradient-to-br from-orange-50 to-amber-100":"bg-gradient-to-br from-purple-50 to-pink-100"}`}>
           <div className="flex items-start gap-4">
-            <div className="text-6xl">{speciesEmoji(pet.species)}</div>
+            <div className="text-6xl"><Glyph e={speciesEmoji(pet.species)} /></div>
             <div className="flex-1 min-w-0">
               <h1 className="text-2xl font-extrabold text-gray-900">{pet.name}</h1>
               <p className="text-gray-500 text-sm mt-0.5">{pet.breed || "Mixed"}{pet.gender ? ` · ${pet.gender}` : ""}</p>
               <div className="flex flex-wrap gap-1.5 mt-2">
-                {pet.age && <span className="bg-white/70 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-full">🎂 {pet.age}</span>}
-                {pet.weight && <span className="bg-white/70 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-full">⚖️ {pet.weight}</span>}
-                {pet.color && <span className="bg-white/70 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-full">🎨 {pet.color}</span>}
-                {pet.dob && <span className="bg-white/70 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-full">📅 {pet.dob}</span>}
+                {pet.age && <span className="bg-white/70 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-full"><Glyph e="🎂" /> {pet.age}</span>}
+                {pet.weight && <span className="bg-white/70 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-full"><Glyph e="⚖️" /> {pet.weight}</span>}
+                {pet.color && <span className="bg-white/70 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-full"><Glyph e="🎨" /> {pet.color}</span>}
+                {pet.dob && <span className="bg-white/70 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-full"><Glyph e="📅" /> {pet.dob}</span>}
               </div>
-              {pet.chip && <p className="text-xs text-gray-500 mt-1.5">🔖 Chip: <span className="font-mono">{pet.chip}</span></p>}
-              {pet.insurance && <p className="text-xs text-gray-500 mt-0.5">🛡️ {pet.insurance}</p>}
+              {pet.chip && <p className="text-xs text-gray-500 mt-1.5"><Glyph e="🔖" /> Chip: <span className="font-mono">{pet.chip}</span></p>}
+              {pet.insurance && <p className="text-xs text-gray-500 mt-0.5"><Glyph e="🛡️" /> {pet.insurance}</p>}
               {pet.health_notes && (
                 <div className="mt-2 bg-rose-50/80 border border-rose-200 rounded-xl px-3 py-2">
-                  <p className="text-xs font-bold text-rose-700 mb-0.5">⚕️ Health Notes</p>
+                  <p className="text-xs font-bold text-rose-700 mb-0.5"><Glyph e="⚕️" /> Health Notes</p>
                   <p className="text-xs text-rose-800 leading-relaxed">{pet.health_notes}</p>
                 </div>
               )}
@@ -1228,7 +1229,7 @@ export default function PetclubApp({ session, onLogout }) {
                 setModal("editPet");
               }}
               className="flex-1 bg-white/60 hover:bg-white/80 text-gray-700 font-bold py-2 rounded-xl text-xs transition-all border border-white/40">
-              ✏️ Edit
+              <Glyph e="✏️" /> Edit
             </button>
             <button
               onClick={() => {
@@ -1237,7 +1238,7 @@ export default function PetclubApp({ session, onLogout }) {
                 setModal("bookService");
               }}
               className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 rounded-xl text-xs transition-all shadow-sm">
-              📅 Book for {pet.name}
+              <Glyph e="📅" /> Book for {pet.name}
             </button>
           </div>
         </div>
@@ -1268,14 +1269,14 @@ export default function PetclubApp({ session, onLogout }) {
           return (
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-extrabold text-gray-600 uppercase tracking-wide">💉 Health Passport</p>
+                <p className="text-xs font-extrabold text-gray-600 uppercase tracking-wide"><Glyph e="💉" /> Health Passport</p>
                 <div className="flex items-center gap-3">
                   {/* Digital passport scan — US accounts only for now (see
                       isUSRegion on the backend, which independently enforces
                       this even if a client were ever tricked into showing it). */}
                   {isUSD && PET_PASSPORT_ENABLED && (
                     <button onClick={() => openHealthScan(pet.id)}
-                      className="text-xs font-bold text-blue-500 hover:text-blue-600">📸 Scan Card</button>
+                      className="text-xs font-bold text-blue-500 hover:text-blue-600"><Glyph e="📸" /> Scan Card</button>
                   )}
                   <button onClick={() => { setActiveTab("vet"); setForm({ date: today(), service: "Vaccination" }); setModal("addRecord"); }}
                     className="text-xs font-bold text-rose-500 hover:text-rose-600">+ Add</button>
@@ -1287,8 +1288,8 @@ export default function PetclubApp({ session, onLogout }) {
                   return (
                     <div key={v.name} className={`shrink-0 border rounded-2xl px-3 py-2 min-w-[108px] ${sm.cls}`}>
                       <div className="flex items-center gap-1 mb-1">
-                        <span className="text-base">{v.icon}</span>
-                        <span className="text-[9px] font-black uppercase tracking-wide">{sm.badge}</span>
+                        <span className="text-base"><Glyph e={v.icon} /></span>
+                        <span className="text-[9px] font-black uppercase tracking-wide"><Glyph e={sm.badge} /></span>
                       </div>
                       <p className="text-[10px] font-extrabold leading-tight mb-0.5">{v.name}</p>
                       <p className="text-[9px] opacity-75">
@@ -1314,7 +1315,7 @@ export default function PetclubApp({ session, onLogout }) {
             return (
               <button key={t} onClick={() => setActiveTab(t)}
                 className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 shadow-sm ${activeTab===t ? `${tabColors[t]} text-white` : "bg-white border border-gray-200 text-gray-600 hover:border-orange-200"}`}>
-                {m.icon} {m.label}
+                <Glyph e={m.icon} /> {m.label}
                 {cnt > 0 && <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${activeTab===t ? "bg-white/25 text-white" : "bg-gray-100 text-gray-500"}`}>{cnt}</span>}
               </button>
             );
@@ -1344,7 +1345,7 @@ export default function PetclubApp({ session, onLogout }) {
                 <div key={r.id} className={`bg-white rounded-2xl border-l-4 ${TC[activeTab]?.border||"border-gray-200"} border border-gray-100 p-4 shadow-card animate-fade-in`}>
                   <div className="flex justify-between items-start gap-2">
                     <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                      {isVax && <span className="text-base shrink-0">💉</span>}
+                      {isVax && <span className="text-base shrink-0"><Glyph e="💉" /></span>}
                       <p className="font-bold text-sm text-gray-900 truncate">{r.service||r.session||r.product||r.detail}</p>
                     </div>
                     {r.cost && <span className="text-xs font-semibold text-gray-500 shrink-0">{r.cost}</span>}
@@ -1381,13 +1382,13 @@ export default function PetclubApp({ session, onLogout }) {
             <div className="flex-1">
               <h2 className="text-xl font-black text-white">{userInfo.name || "Pet Parent"}</h2>
               <p className="text-orange-100/80 text-xs mt-0.5">{userInfo.phone || session?.phone || "PETclub Member"}</p>
-              <span className="inline-block bg-white/20 text-white text-xs font-semibold px-2.5 py-1 rounded-full mt-1.5 border border-white/20">🐾 Pet Owner</span>
+              <span className="inline-block bg-white/20 text-white text-xs font-semibold px-2.5 py-1 rounded-full mt-1.5 border border-white/20"><Glyph e="🐾" /> Pet Owner</span>
             </div>
           </div>
           <button
             onClick={() => { setForm({ name: userInfo.name || "", email: userInfo.email || "", address: userInfo.address || "", area: userInfo.area || "", city: userInfo.city || "", pincode: userInfo.pincode || "", country: userInfo.country || "India" }); setEditAddrMeta({ lat: null, lng: null, postalCode: "", city: "", state: "" }); setEditEmailErr(""); setModal("editProfile"); }}
             className="w-full bg-white/20 hover:bg-white/30 active:scale-[0.98] text-white font-bold py-2.5 rounded-2xl text-sm transition-all border border-white/20">
-            ✏️ Edit Profile
+            <Glyph e="✏️" /> Edit Profile
           </button>
         </div>
       </div>
@@ -1403,7 +1404,7 @@ export default function PetclubApp({ session, onLogout }) {
             ["📧", "Email", userInfo.email || "Not added"],
           ].map(([icon, label, val]) => (
             <div key={label} className="flex items-center gap-3 py-3.5 border-b border-gray-50 last:border-0">
-              <span className="text-xl w-8 shrink-0">{icon}</span>
+              <span className="text-xl w-8 shrink-0"><Glyph e={icon} /></span>
               <div className="flex-1">
                 <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wide">{label}</p>
                 <p className={`text-sm font-semibold ${val === "Not added" ? "text-gray-300 italic" : "text-gray-800"}`}>{val}</p>
@@ -1412,7 +1413,7 @@ export default function PetclubApp({ session, onLogout }) {
           ))}
           {/* Full Address block */}
           <div className="flex items-start gap-3 py-3.5">
-            <span className="text-xl w-8 shrink-0 mt-0.5">📍</span>
+            <span className="text-xl w-8 shrink-0 mt-0.5"><Glyph e="📍" /></span>
             <div className="flex-1">
               <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wide mb-0.5">Address</p>
               {(userInfo.address || userInfo.area || userInfo.city || userInfo.pincode) ? (
@@ -1443,7 +1444,7 @@ export default function PetclubApp({ session, onLogout }) {
           ].map(s => (
             <button key={s.l} onClick={s.onClick}
               className={`${s.bg} rounded-2xl p-3 text-center active:scale-95 transition-all`}>
-              <div className="text-base mb-0.5">{s.icon}</div>
+              <div className="text-base mb-0.5"><Glyph e={s.icon} /></div>
               <div className={`text-xl font-black ${s.tc}`}>{s.v}</div>
               <div className="text-[10px] text-gray-400 font-semibold mt-0.5">{s.l}</div>
             </button>
@@ -1465,7 +1466,7 @@ export default function PetclubApp({ session, onLogout }) {
           setRedeemLoading(true);
           try {
             const r = await api.redeemCredits();
-            showToast(`🎉 Coupon ready: ${r.couponCode} — Free ${r.serviceName}!`, "success");
+            showToast(`Coupon ready: ${r.couponCode} — Free ${r.serviceName}!`, "success");
             refreshLoyalty();
           } catch (e) { showToast(e.message || "Redemption failed", "error"); }
           setRedeemLoading(false);
@@ -1476,7 +1477,7 @@ export default function PetclubApp({ session, onLogout }) {
             {/* Header */}
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <span className="text-lg">🎁</span>
+                <span className="text-lg"><Glyph e="🎁" /></span>
                 <p className="text-xs font-bold text-gray-800 uppercase tracking-wide">PETclub Credits</p>
                 <button
                   onClick={() => setShowLoyaltyExplainer(true)}
@@ -1508,13 +1509,13 @@ export default function PetclubApp({ session, onLogout }) {
               </div>
               <p className="text-xs text-gray-500 mt-1.5">
                 {canRedeem
-                  ? "🎉 You've unlocked a free Essential Bath!"
+                  ? "You've unlocked a free Essential Bath!"
                   : `Earn ${needed.toLocaleString(numLocale)} more credits for a free Essential Bath!`}
               </p>
               {/* Fix 5: pending credits notice */}
               {pending > 0 && (
                 <div className="flex items-center gap-1.5 mt-2 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-                  <span className="text-amber-500 text-xs">⏳</span>
+                  <span className="text-amber-500 text-xs"><Glyph e="⏳" /></span>
                   <p className="text-[10px] text-amber-700 font-semibold">
                     <span className="font-bold">+{pending} credits pending</span> — will be added once payment is verified.
                   </p>
@@ -1527,7 +1528,7 @@ export default function PetclubApp({ session, onLogout }) {
               disabled={!canRedeem || redeemLoading}
               onClick={handleRedeem}
               className={`w-full font-bold py-2.5 rounded-xl text-sm transition-all mb-4 ${canRedeem ? "bg-emerald-500 text-white hover:bg-emerald-600 active:scale-[0.98] shadow-sm" : "bg-gray-100 text-gray-400 cursor-not-allowed"}`}>
-              {redeemLoading ? "Processing…" : canRedeem ? "✨ Redeem 1,000 Credits — Free Essential Bath" : `🔒 Redeem (${bal}/${threshold} Credits)`}
+              {redeemLoading ? "Processing…" : canRedeem ? "Redeem 1,000 Credits — Free Essential Bath" : `Redeem (${bal}/${threshold} Credits)`}
             </button>
 
             {/* Active coupons */}
@@ -1540,7 +1541,7 @@ export default function PetclubApp({ session, onLogout }) {
                       <p className="text-xs font-bold text-emerald-700 font-mono tracking-widest">{c.code}</p>
                       <p className="text-[10px] text-emerald-600">Free {c.service_name} · Expires {new Date(c.expires_at).toLocaleDateString(numLocale)}</p>
                     </div>
-                    <span className="text-emerald-500 text-base">🎟️</span>
+                    <span className="text-emerald-500 text-base"><Glyph e="🎟️" /></span>
                   </div>
                 ))}
               </div>
@@ -1557,7 +1558,7 @@ export default function PetclubApp({ session, onLogout }) {
                   { icon:"👥", event:"Refer a friend",          points:"+200"      },
                 ]).map(r => (
                   <div key={r.event} className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500 flex items-center gap-1.5"><span>{r.icon}</span>{r.event}</span>
+                    <span className="text-gray-500 flex items-center gap-1.5"><span><Glyph e={r.icon} /></span>{r.event}</span>
                     <span className="font-bold text-orange-500">{r.points}</span>
                   </div>
                 ))}
@@ -1595,7 +1596,7 @@ export default function PetclubApp({ session, onLogout }) {
             {pets.slice(0,3).map(p => (
               <button key={p.id} onClick={() => openPet(p.id)}
                 className="w-full flex items-center gap-3 text-left hover:bg-gray-50 rounded-xl p-2 transition-colors">
-                <span className="text-2xl">{speciesEmoji(p.species)}</span>
+                <span className="text-2xl"><Glyph e={speciesEmoji(p.species)} /></span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-gray-800">{p.name}</p>
                   <p className="text-xs text-gray-400">{p.breed}{p.gender ? ` · ${p.gender}` : ""}{p.age ? ` · ${p.age}` : ""}</p>
@@ -1608,7 +1609,7 @@ export default function PetclubApp({ session, onLogout }) {
       )}
 
       <button onClick={() => setModal("logout")} className="w-full border border-red-200 text-red-500 font-bold py-3.5 rounded-2xl text-sm hover:bg-red-50 active:scale-[0.98] transition-all">
-        🚪 Sign Out
+        <Glyph e="🚪" /> Sign Out
       </button>
       <div className="flex items-center justify-center gap-4 mt-3 pb-1">
         <a href="/terms.html" target="_blank" rel="noopener noreferrer"
@@ -1618,7 +1619,7 @@ export default function PetclubApp({ session, onLogout }) {
         <span className="text-gray-200 text-xs">·</span>
         <a href="https://mypetclub.app/privacy.html" target="_blank" rel="noopener noreferrer" className="text-[11px] text-gray-300 font-semibold hover:text-white transition">Privacy Policy</a>
       </div>
-      <p className="text-center text-[10px] text-gray-300 font-semibold mt-1.5 pb-4">PETclub · Made with 🐾 for pets</p>
+      <p className="text-center text-[10px] text-gray-300 font-semibold mt-1.5 pb-4">PETclub · Made with <Glyph e="🐾" /> for pets</p>
     </div>
     );
   };
@@ -1637,7 +1638,7 @@ export default function PetclubApp({ session, onLogout }) {
       <BottomNav />
       {toast && <Toast msg={toast.msg} type={toast.type} onDone={() => setToast(null)} />}
 
-      {/* 🗺️ LIVE TRACKING MAP — full-screen overlay for confirmed bookings */}
+      {/* LIVE TRACKING MAP — full-screen overlay for confirmed bookings */}
       {trackingBooking && (
         <Suspense fallback={
           <div style={{ position:"fixed", inset:0, zIndex:1000, background:"#1a1825",
@@ -1652,7 +1653,7 @@ export default function PetclubApp({ session, onLogout }) {
         </Suspense>
       )}
 
-      {/* 💳 STRIPE CHECKOUT — USD bookings; coming_soon handled inside the modal */}
+      {/* STRIPE CHECKOUT — USD bookings; coming_soon handled inside the modal */}
       {payBooking && (
         <Suspense fallback={null}>
           <StripePayModal
@@ -1667,18 +1668,18 @@ export default function PetclubApp({ session, onLogout }) {
       {/* ── LOYALTY EXPLAINER / WELCOME MODAL ─────────────────────────── */}
       {showLoyaltyExplainer && (
         <Modal
-          title={loyaltyData?.transactions?.length === 0 ? "Welcome to PETclub Rewards 🎁" : "How PETclub Credits Work 🎁"}
+          title={loyaltyData?.transactions?.length === 0 ? "Welcome to PETclub Rewards" : "How PETclub Credits Work"}
           onClose={() => setShowLoyaltyExplainer(false)}>
           <div className="space-y-4 text-sm text-gray-600">
             {loyaltyData?.transactions?.length === 0 && (
               <div className="bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100 rounded-xl p-3 text-center">
-                <p className="text-base font-bold text-gray-800 mb-1">You're in! 🐾</p>
+                <p className="text-base font-bold text-gray-800 mb-1">You're in! <Glyph e="🐾" /></p>
                 <p className="text-xs text-gray-500">Every booking, review, and referral earns you credits towards a <strong>free Essential Bath</strong>.</p>
               </div>
             )}
             {/* What is 1 credit worth */}
             <div>
-              <p className="text-xs font-bold text-gray-800 uppercase tracking-wide mb-2">💡 What is 1 credit worth?</p>
+              <p className="text-xs font-bold text-gray-800 uppercase tracking-wide mb-2"><Glyph e="💡" /> What is 1 credit worth?</p>
               <div className="bg-gray-50 rounded-xl p-3 space-y-1.5 text-xs">
                 <div className="flex justify-between">
                   <span className="text-gray-500">1,000 credits =</span>
@@ -1696,7 +1697,7 @@ export default function PetclubApp({ session, onLogout }) {
             </div>
             {/* How to earn faster */}
             <div>
-              <p className="text-xs font-bold text-gray-800 uppercase tracking-wide mb-2">🚀 Earn Faster</p>
+              <p className="text-xs font-bold text-gray-800 uppercase tracking-wide mb-2"><Glyph e="🚀" /> Earn Faster</p>
               <div className="space-y-2">
                 {[
                   { icon:"📅", label:"Book & pay via app",      val:`1 credit / ${currencySymbol}${isUSD ? "1" : "10"}`, note:"Every booking counts" },
@@ -1705,7 +1706,7 @@ export default function PetclubApp({ session, onLogout }) {
                   { icon:"👥", label:"Refer a friend",            val:"+200 bonus",          note:"You earn when they book" },
                 ].map(r => (
                   <div key={r.label} className="flex items-start gap-2.5 bg-gray-50 rounded-xl px-3 py-2">
-                    <span className="text-base mt-0.5">{r.icon}</span>
+                    <span className="text-base mt-0.5"><Glyph e={r.icon} /></span>
                     <div className="flex-1">
                       <div className="flex justify-between items-baseline">
                         <span className="text-xs font-semibold text-gray-700">{r.label}</span>
@@ -1740,7 +1741,7 @@ export default function PetclubApp({ session, onLogout }) {
                           url: "https://app.mypetclub.app",
                         }).catch(() => {})}
                         className="text-[10px] font-bold text-orange-600 bg-orange-100 px-2 py-1 rounded-lg hover:bg-orange-200 transition-colors">
-                        Share 🔗
+                        Share
                       </button>
                     )}
                   </div>
@@ -1755,7 +1756,7 @@ export default function PetclubApp({ session, onLogout }) {
             <button
               onClick={() => setShowLoyaltyExplainer(false)}
               className="w-full bg-orange-500 text-white font-bold py-3 rounded-xl text-sm hover:bg-orange-600 active:scale-[0.98] transition-all">
-              Got it 🐾
+              Got it
             </button>
           </div>
         </Modal>
@@ -1763,7 +1764,7 @@ export default function PetclubApp({ session, onLogout }) {
 
       {/* ADD PET */}
       {modal === "addPet" && (
-        <Modal title="Add New Pet 🐾" onClose={() => { setModal(null); setForm({}); }}>
+        <Modal title="Add New Pet" onClose={() => { setModal(null); setForm({}); }}>
           <Fld label="Pet Name *"><Inp autoFocus placeholder="e.g. Bruno" value={form.name||""} onChange={sf("name")} /></Fld>
           <div className="grid grid-cols-2 gap-3">
             <Fld label="Species">
@@ -1787,13 +1788,13 @@ export default function PetclubApp({ session, onLogout }) {
           <Fld label="Health Notes / Special Conditions">
             <Txta placeholder="e.g. Allergic to chicken, arthritis in rear legs, on heart medication — this is shared with your assigned provider before appointments" value={form.health_notes||""} onChange={sf("health_notes")} rows={3} />
           </Fld>
-          <button onClick={addPet} disabled={!form.name?.trim()} className="btn-primary mt-2">Add Pet 🐾</button>
+          <button onClick={addPet} disabled={!form.name?.trim()} className="btn-primary mt-2">Add Pet <Glyph e="🐾" /></button>
         </Modal>
       )}
 
       {/* EDIT PET */}
       {modal === "editPet" && pet && (
-        <Modal title={`Edit ${pet.name} 🐾`} onClose={() => { setModal(null); setForm({}); }}>
+        <Modal title={`Edit ${pet.name}`} onClose={() => { setModal(null); setForm({}); }}>
           <Fld label="Pet Name *"><Inp autoFocus value={form.name||""} onChange={sf("name")} /></Fld>
           <div className="grid grid-cols-2 gap-3">
             <Fld label="Species">
@@ -1840,7 +1841,7 @@ export default function PetclubApp({ session, onLogout }) {
             const available = VACCINE_SCHEDULE.filter(v => v.species.includes(speciesKey));
             return (
               <div className="bg-rose-50 border border-rose-200 rounded-2xl p-3 -mt-1">
-                <p className="text-xs font-bold text-rose-700 mb-2">💉 Select Vaccine</p>
+                <p className="text-xs font-bold text-rose-700 mb-2"><Glyph e="💉" /> Select Vaccine</p>
                 <div className="flex flex-wrap gap-2 mb-3">
                   {available.map(v => {
                     const sel = form.vaccineType === v.name;
@@ -1848,7 +1849,7 @@ export default function PetclubApp({ session, onLogout }) {
                       <button key={v.name} type="button"
                         onClick={() => setForm(f => ({ ...f, vaccineType: v.name, nextDue: addDays(f.date || today(), v.days) }))}
                         className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${sel ? "bg-rose-600 text-white border-rose-600 shadow-sm" : "bg-white text-gray-600 border-gray-200 hover:border-rose-300"}`}>
-                        {v.icon} {v.name}
+                        <Glyph e={v.icon} /> {v.name}
                       </button>
                     );
                   })}
@@ -1857,7 +1858,7 @@ export default function PetclubApp({ session, onLogout }) {
                   const vax = VACCINE_SCHEDULE.find(v => v.name === form.vaccineType);
                   return (
                     <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-rose-100">
-                      <span className="text-xs text-rose-600 font-semibold">⏰ Next due auto-set:</span>
+                      <span className="text-xs text-rose-600 font-semibold"><Glyph e="⏰" /> Next due auto-set:</span>
                       <span className="text-xs font-bold text-gray-900">{fmtDate(form.nextDue)}</span>
                       <span className="ml-auto text-xs text-gray-400">{vax?.note}</span>
                     </div>
@@ -1900,16 +1901,16 @@ export default function PetclubApp({ session, onLogout }) {
 
       {/* Digital pet passport — scan-a-document flow */}
       {healthScan && (
-        <Modal title="📸 Scan Vaccination Card" onClose={healthScan.step === "uploading" || healthScan.step === "extracting" || healthScan.step === "saving" ? undefined : closeHealthScan}>
+        <Modal title="Scan Vaccination Card" onClose={healthScan.step === "uploading" || healthScan.step === "extracting" || healthScan.step === "saving" ? undefined : closeHealthScan}>
           {healthScan.step === "pick" && (
             <div className="text-center py-2">
-              <div className="text-5xl mb-3">📋</div>
+              <div className="text-5xl mb-3"><Glyph e="📋" /></div>
               <p className="text-sm text-gray-600 mb-5 leading-relaxed">
                 Photograph a paper vaccination card or vet report — we'll read it
                 and pull out the vaccine, dates, and vet details for you to review.
               </p>
               <label className="btn-primary block cursor-pointer mb-2">
-                📷 Take Photo / Choose File
+                <Glyph e="📷" /> Take Photo / Choose File
                 <input type="file" accept="image/*" capture="environment" className="hidden"
                   onChange={e => handleHealthScanFile(e.target.files?.[0])} />
               </label>
@@ -1944,7 +1945,7 @@ export default function PetclubApp({ session, onLogout }) {
               </p>
               {healthScan.warning && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3">
-                  <p className="text-xs text-amber-700">⚠️ {healthScan.warning}</p>
+                  <p className="text-xs text-amber-700"><Glyph e="⚠️" /> {healthScan.warning}</p>
                 </div>
               )}
               {healthScan.error && (
@@ -2012,7 +2013,7 @@ export default function PetclubApp({ session, onLogout }) {
 
       {/* RESCHEDULE MODAL */}
       {rescheduleModal && (
-        <Modal title="Reschedule Booking 📅" onClose={() => setRescheduleModal(null)}>
+        <Modal title="Reschedule Booking" onClose={() => setRescheduleModal(null)}>
           <p className="text-sm text-gray-600 mb-4">
             Choose a new date and time for <strong>{rescheduleModal.booking.service_name || rescheduleModal.booking.service_type}</strong>.
           </p>
@@ -2049,9 +2050,9 @@ export default function PetclubApp({ session, onLogout }) {
 
       {/* REMINDERS */}
       {modal === "reminders" && (
-        <Modal title="Reminders 🔔" onClose={() => setModal(null)}>
+        <Modal title="Reminders" onClose={() => setModal(null)}>
           {allUpcoming.length === 0
-            ? <p className="text-sm text-gray-400 py-6 text-center">No upcoming reminders! All caught up ✅</p>
+            ? <p className="text-sm text-gray-400 py-6 text-center">No upcoming reminders! All caught up <Glyph e="✅" /></p>
             : allUpcoming.map((v, i) => (
               <button key={i} onClick={() => { setModal(null); openPet(v.petId); }}
                 className="w-full text-left bg-gray-50 rounded-2xl p-3.5 mb-2 last:mb-0 hover:bg-orange-50 transition-colors">
@@ -2065,7 +2066,7 @@ export default function PetclubApp({ session, onLogout }) {
 
       {/* BOOK SERVICE — Multi-step */}
       {modal === "bookService" && (
-        <Modal title={bookingStep === 1 ? "Select Service 📅" : bookingStep === 2 ? "Booking Details" : "Confirm Booking"} onClose={() => { setModal(null); setBookingStep(1); setTermsAccepted(false); setBookingForm({ service_type:"", service_name:"", pet_size:"", addons:[], pet_id:"", date:"", time:"10:00", address:"", city:"", notes:"", amount:"", coupon_code:"" }); setBookingAddrMeta({ lat: null, lng: null }); setBookingAddrErr(""); }}>
+        <Modal title={bookingStep === 1 ? "Select Service" : bookingStep === 2 ? "Booking Details" : "Confirm Booking"} onClose={() => { setModal(null); setBookingStep(1); setTermsAccepted(false); setBookingForm({ service_type:"", service_name:"", pet_size:"", addons:[], pet_id:"", date:"", time:"10:00", address:"", city:"", notes:"", amount:"", coupon_code:"" }); setBookingAddrMeta({ lat: null, lng: null }); setBookingAddrErr(""); }}>
 
           {/* Step indicators */}
           <div className="flex items-center mb-5">
@@ -2088,7 +2089,7 @@ export default function PetclubApp({ session, onLogout }) {
                 return (
                   <button key={s.id} onClick={() => bsf("service_type")(s.role)}
                     className={`w-full flex items-center gap-4 p-3.5 rounded-2xl border-2 transition-all ${selected ? "border-orange-400 bg-orange-50" : `border-gray-100 ${s.bg}`}`}>
-                    <div className="text-2xl w-8 shrink-0">{s.icon}</div>
+                    <div className="text-2xl w-8 shrink-0"><Glyph e={s.icon} /></div>
                     <div className="text-left flex-1">
                       <div className={`font-bold text-sm ${selected ? "text-orange-600" : s.tc}`}>{s.label}</div>
                       <div className="text-xs text-gray-500">{s.desc}</div>
@@ -2132,7 +2133,7 @@ export default function PetclubApp({ session, onLogout }) {
                       return (
                         <button key={pkg.name} onClick={() => setBookingForm(f => ({ ...f, service_name: pkg.name }))}
                           className={`w-full flex items-center gap-3 p-3.5 rounded-xl border-2 transition-all ${sel ? "border-orange-400 bg-orange-50" : "border-gray-100 bg-white hover:border-gray-200"}`}>
-                          <span className="text-xl">{pkg.icon}</span>
+                          <span className="text-xl"><Glyph e={pkg.icon} /></span>
                           <div className="flex-1 text-left">
                             <div className={`font-bold text-sm ${sel ? "text-orange-700" : "text-gray-800"}`}>{pkg.name}</div>
                             <div className="text-xs text-gray-400">{pkg.desc}</div>
@@ -2184,7 +2185,7 @@ export default function PetclubApp({ session, onLogout }) {
                     return (
                       <button key={pkg.name} onClick={() => setBookingForm(f => ({ ...f, service_name: pkg.name }))}
                         className={`w-full flex items-center gap-3 p-3.5 rounded-xl border-2 transition-all ${sel ? "border-orange-400 bg-orange-50" : "border-gray-100 bg-white hover:border-gray-200"}`}>
-                        <span className="text-xl">{pkg.icon}</span>
+                        <span className="text-xl"><Glyph e={pkg.icon} /></span>
                         <div className="flex-1 text-left">
                           <div className={`font-bold text-sm ${sel ? "text-orange-700" : "text-gray-800"}`}>{pkg.name}</div>
                           <div className="text-xs text-gray-400">{pkg.desc}</div>
@@ -2209,7 +2210,7 @@ export default function PetclubApp({ session, onLogout }) {
                     return (
                       <button key={pkg.name} onClick={() => setBookingForm(f => ({ ...f, service_name: pkg.name }))}
                         className={`w-full flex items-center gap-3 p-3.5 rounded-xl border-2 transition-all ${sel ? "border-orange-400 bg-orange-50" : "border-gray-100 bg-white hover:border-gray-200"}`}>
-                        <span className="text-xl">{pkg.icon}</span>
+                        <span className="text-xl"><Glyph e={pkg.icon} /></span>
                         <div className="flex-1 text-left">
                           <div className={`font-bold text-sm ${sel ? "text-orange-700" : "text-gray-800"}`}>{pkg.name}</div>
                           <div className="text-xs text-gray-400">{pkg.desc}</div>
@@ -2224,7 +2225,7 @@ export default function PetclubApp({ session, onLogout }) {
                   })}
                 </div>
                 <div className="bg-green-50 border border-green-100 rounded-xl px-3 py-2 mb-3 flex items-start gap-2">
-                  <span className="text-green-500 mt-0.5">📍</span>
+                  <span className="text-green-500 mt-0.5"><Glyph e="📍" /></span>
                   <p className="text-xs text-green-700 font-medium">Every walk is GPS-tracked live. You'll see your dog's route in real time on the map.</p>
                 </div>
               </>)}
@@ -2238,7 +2239,7 @@ export default function PetclubApp({ session, onLogout }) {
                     return (
                       <button key={pkg.name} onClick={() => setBookingForm(f => ({ ...f, service_name: pkg.name }))}
                         className={`w-full flex items-center gap-3 p-3.5 rounded-xl border-2 transition-all ${sel ? "border-orange-400 bg-orange-50" : "border-gray-100 bg-white hover:border-gray-200"}`}>
-                        <span className="text-xl">{pkg.icon}</span>
+                        <span className="text-xl"><Glyph e={pkg.icon} /></span>
                         <div className="flex-1 text-left">
                           <div className={`font-bold text-sm ${sel ? "text-orange-700" : "text-gray-800"}`}>{pkg.name}</div>
                           <div className="text-xs text-gray-400">{pkg.desc}</div>
@@ -2253,7 +2254,7 @@ export default function PetclubApp({ session, onLogout }) {
                   })}
                 </div>
                 <div className="bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 mb-3 flex items-start gap-2">
-                  <span className="text-amber-500 mt-0.5">🏠</span>
+                  <span className="text-amber-500 mt-0.5"><Glyph e="🏠" /></span>
                   <p className="text-xs text-amber-700 font-medium">Cage-free home boarding with a verified host. Daily photo updates sent directly to you.</p>
                 </div>
               </>)}
@@ -2267,10 +2268,10 @@ export default function PetclubApp({ session, onLogout }) {
                     {HEALTH_RECORD_TYPES.vet.map(o => <option key={o}>{o}</option>)}
                   </select>
                   {bookingForm.service_name && VET_QUOTED_ON_SITE.has(bookingForm.service_name)
-                    ? <p className="text-xs text-gray-400 mt-1 pl-1">💡 Pricing confirmed after on-site assessment — no surprise charges</p>
+                    ? <p className="text-xs text-gray-400 mt-1 pl-1"><Glyph e="💡" /> Pricing confirmed after on-site assessment — no surprise charges</p>
                     : bookingForm.service_name
                       ? (() => { const pkg = activeVetPackages.find(p => p.name === bookingForm.service_name); return pkg ? <p className="text-xs text-emerald-600 font-semibold mt-1 pl-1">Starting from {currencySymbol}{pkgPrice(pkg)} · {currencySymbol}{activePlatformDiscount} PETclub discount applied at checkout</p> : null; })()
-                      : <p className="text-xs text-gray-400 mt-1 pl-1">💡 Select a service to see pricing</p>
+                      : <p className="text-xs text-gray-400 mt-1 pl-1"><Glyph e="💡" /> Select a service to see pricing</p>
                   }
                 </Fld>
               )}
@@ -2314,12 +2315,12 @@ export default function PetclubApp({ session, onLogout }) {
                 />
                 {bookingAddrErr && (
                   <div className="mt-1.5 flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
-                    <span className="text-red-500 shrink-0">⚠️</span>
+                    <span className="text-red-500 shrink-0"><Glyph e="⚠️" /></span>
                     <p className="text-xs text-red-700 font-medium">{bookingAddrErr}</p>
                   </div>
                 )}
                 {!bookingAddrErr && !bookingAddrMeta.lat && (
-                  <p className="text-xs text-gray-400 mt-1 pl-1">💡 Type your address and <strong>select from the list</strong> to verify it</p>
+                  <p className="text-xs text-gray-400 mt-1 pl-1"><Glyph e="💡" /> Type your address and <strong>select from the list</strong> to verify it</p>
                 )}
               </Fld>
               <Fld label="City *">
@@ -2360,7 +2361,7 @@ export default function PetclubApp({ session, onLogout }) {
               <div className="bg-orange-50 border border-orange-100 rounded-2xl p-4 mb-4 space-y-2.5">
                 <div className="flex items-center gap-3">
                   <span className="text-xl">
-                    {({ Groomer:"✂️", Trainer:"🐕‍🦺", Vet:"🏥" })[bookingForm.service_type] || "📋"}
+                    <Glyph e={({ Groomer:"✂️", Trainer:"🐕‍🦺", Vet:"🏥" })[bookingForm.service_type] || "📋"} />
                   </span>
                   <div>
                     <div className="font-bold text-gray-800">{bookingForm.service_name}</div>
@@ -2383,20 +2384,20 @@ export default function PetclubApp({ session, onLogout }) {
                 )}
                 {pet && (
                   <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <span>🐾</span><span>{pet.name} ({pet.species})</span>
+                    <span><Glyph e="🐾" /></span><span>{pet.name} ({pet.species})</span>
                   </div>
                 )}
                 <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <span>📅</span><span>{bookingForm.date} at {bookingForm.time}</span>
+                  <span><Glyph e="📅" /></span><span>{bookingForm.date} at {bookingForm.time}</span>
                 </div>
                 {(bookingForm.city || userInfo.city) && (
                   <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <span>📍</span><span>{[bookingForm.address, bookingForm.city || userInfo.city].filter(Boolean).join(", ")}</span>
+                    <span><Glyph e="📍" /></span><span>{[bookingForm.address, bookingForm.city || userInfo.city].filter(Boolean).join(", ")}</span>
                   </div>
                 )}
                 {bookingForm.notes && (
                   <div className="flex items-start gap-2 text-sm text-gray-500 italic">
-                    <span>📝</span><span>&ldquo;{bookingForm.notes}&rdquo;</span>
+                    <span><Glyph e="📝" /></span><span>&ldquo;{bookingForm.notes}&rdquo;</span>
                   </div>
                 )}
               </div>
@@ -2416,7 +2417,7 @@ export default function PetclubApp({ session, onLogout }) {
                     </div>
                   )}
                   <div className="flex justify-between text-sm text-emerald-600">
-                    <span>🎁 PETclub Offer</span>
+                    <span><Glyph e="🎁" /> PETclub Offer</span>
                     <span className="font-semibold">−{currencySymbol}{pricing.discount.toLocaleString(numLocale)}</span>
                   </div>
                   <div className="border-t border-gray-100 pt-2 flex justify-between items-center">
@@ -2430,7 +2431,7 @@ export default function PetclubApp({ session, onLogout }) {
               {/* Vet — quoted on-site notice (Surgery / Emergency only) */}
               {bookingForm.service_type === "Vet" && VET_QUOTED_ON_SITE.has(bookingForm.service_name) && (
                 <div className="bg-rose-50 border border-rose-100 rounded-xl p-3 mb-4 text-xs text-rose-700">
-                  🏥 Pricing for {bookingForm.service_name} is confirmed after the on-site assessment. No surprise charges.
+                  <Glyph e="🏥" /> Pricing for {bookingForm.service_name} is confirmed after the on-site assessment. No surprise charges.
                 </div>
               )}
 
@@ -2440,7 +2441,7 @@ export default function PetclubApp({ session, onLogout }) {
                   {bookingForm.coupon_code ? (
                     <div className="flex items-center justify-between bg-emerald-50 border border-emerald-300 rounded-xl px-3.5 py-3">
                       <div>
-                        <p className="text-xs font-bold text-emerald-700">🎟️ Coupon applied!</p>
+                        <p className="text-xs font-bold text-emerald-700"><Glyph e="🎟️" /> Coupon applied!</p>
                         <p className="text-[10px] text-emerald-600 font-mono mt-0.5">{bookingForm.coupon_code} — Free Essential Bath</p>
                       </div>
                       <button onClick={() => setBookingForm(f => ({ ...f, coupon_code: "" }))}
@@ -2453,7 +2454,7 @@ export default function PetclubApp({ session, onLogout }) {
                         if (activeCoupon) setBookingForm(f => ({ ...f, coupon_code: activeCoupon.code }));
                       }}
                       className="w-full flex items-center justify-between bg-orange-50 border border-orange-200 rounded-xl px-3.5 py-3 hover:bg-orange-100 transition-colors">
-                      <span className="text-xs font-semibold text-orange-700">🎟️ Apply loyalty coupon — Free Essential Bath</span>
+                      <span className="text-xs font-semibold text-orange-700"><Glyph e="🎟️" /> Apply loyalty coupon — Free Essential Bath</span>
                       <span className="text-orange-500 font-bold text-sm">→</span>
                     </button>
                   )}
@@ -2461,16 +2462,16 @@ export default function PetclubApp({ session, onLogout }) {
               )}
 
               <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 mb-3 text-xs text-blue-700">
-                🔍 After confirming, we&apos;ll find the best available {bookingForm.service_type} in your area. You&apos;ll be notified once matched!
+                <Glyph e="🔍" /> After confirming, we&apos;ll find the best available {bookingForm.service_type} in your area. You&apos;ll be notified once matched!
               </div>
 
               {/* ── Cancellation policy — must be visible before checkout ── */}
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-xs text-amber-800 space-y-1">
-                <div className="font-bold text-amber-900 flex items-center gap-1.5">📋 Cancellation Policy</div>
+                <div className="font-bold text-amber-900 flex items-center gap-1.5"><Glyph e="📋" /> Cancellation Policy</div>
                 <div className="flex items-start gap-2"><span className="text-emerald-600 font-bold shrink-0">✓</span><span>Cancel <strong>1+ hour</strong> before booking — <strong>full refund</strong>, no charge</span></div>
                 <div className="flex items-start gap-2"><span className="text-red-500 font-bold shrink-0">✗</span><span>Cancel <strong>under 1 hour</strong> before — {currencySymbol}{isUSD ? "5" : "300"} cancellation fee, rest refunded</span></div>
                 <div className="flex items-start gap-2"><span className="text-red-500 font-bold shrink-0">✗</span><span>Customer <strong>no-show</strong> at location — {currencySymbol}{isUSD ? "5" : "300"} fee, rest refunded</span></div>
-                <div className="flex items-start gap-2"><span className="text-blue-500 font-bold shrink-0">📅</span><span><strong>Reschedule</strong> available until <strong>2 hours</strong> before the appointment</span></div>
+                <div className="flex items-start gap-2"><span className="text-blue-500 font-bold shrink-0"><Glyph e="📅" /></span><span><strong>Reschedule</strong> available until <strong>2 hours</strong> before the appointment</span></div>
               </div>
 
               {/* ── Clickwrap consent checkbox ───────────────────────────────────── */}
@@ -2518,7 +2519,7 @@ export default function PetclubApp({ session, onLogout }) {
                   onClick={createBooking}
                   title={!termsAccepted ? "Please accept the Terms of Service to continue" : (bookingForm.address?.trim() && !bookingAddrMeta.lat) ? "Please select your address from the dropdown to verify location" : undefined}
                   className={`flex-1 font-bold py-3 rounded-2xl text-sm transition-all ${(!termsAccepted || (bookingForm.address?.trim() && !bookingAddrMeta.lat)) ? "bg-gray-200 text-gray-400 cursor-not-allowed" : "bg-orange-500 text-white hover:bg-orange-600 active:scale-[0.98]"} disabled:opacity-70`}>
-                  {bookingLoading ? "Placing…" : "✅ Confirm Booking"}
+                  {bookingLoading ? "Placing…" : "Confirm Booking"}
                 </button>
               </div>
             </div>
@@ -2537,7 +2538,7 @@ export default function PetclubApp({ session, onLogout }) {
             onVerified={verified => {
               queryClient.setQueryData(qk.me, old => old?.user ? { ...old, user: { ...old.user, email: verified } } : old);
               setModal(null); setForm({});
-              showToast("Email confirmed! ✅");
+              showToast("Email confirmed!");
             }}
           />
         </Modal>
@@ -2545,7 +2546,7 @@ export default function PetclubApp({ session, onLogout }) {
 
       {/* EDIT PROFILE */}
       {modal === "editProfile" && (
-        <Modal title="Edit Profile ✏️" onClose={() => { setModal(null); setForm({}); setEditAddrMeta({ lat:null, lng:null, postalCode:"", city:"", state:"" }); setEditEmailErr(""); }}>
+        <Modal title="Edit Profile" onClose={() => { setModal(null); setForm({}); setEditAddrMeta({ lat:null, lng:null, postalCode:"", city:"", state:"" }); setEditEmailErr(""); }}>
           <Fld label="Full Name *"><Inp autoFocus placeholder="Your full name" value={form.name||""} onChange={sf("name")} /></Fld>
           <Fld label="Email">
             <Inp
@@ -2556,13 +2557,13 @@ export default function PetclubApp({ session, onLogout }) {
             />
             {editEmailErr && (
               <div className="mt-1.5 flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
-                <span className="text-red-500 text-sm shrink-0">⚠️</span>
+                <span className="text-red-500 text-sm shrink-0"><Glyph e="⚠️" /></span>
                 <p className="text-xs text-red-700 font-medium">{editEmailErr}</p>
               </div>
             )}
           </Fld>
           <div className="bg-orange-50 border border-orange-100 rounded-xl p-3 mb-3 text-xs text-orange-700">
-            📱 Phone number cannot be changed. It&apos;s your unique identifier.
+            <Glyph e="📱" /> Phone number cannot be changed. It&apos;s your unique identifier.
           </div>
           <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2 mt-1">Address</p>
           <Fld label="Full Address">
@@ -2579,7 +2580,7 @@ export default function PetclubApp({ session, onLogout }) {
             {/* Warn if address is typed but not verified from dropdown */}
             {form.address?.trim() && !editAddrMeta.lat && (
               <div className="mt-1.5 flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                <span className="text-amber-500 shrink-0 text-sm">⚠️</span>
+                <span className="text-amber-500 shrink-0 text-sm"><Glyph e="⚠️" /></span>
                 <p className="text-xs text-amber-700 font-medium">Address not verified — type and <strong>select from the dropdown</strong> to confirm postal code &amp; city</p>
               </div>
             )}
@@ -2593,7 +2594,7 @@ export default function PetclubApp({ session, onLogout }) {
 
       {/* RATE SESSION */}
       {ratingModal && (
-        <Modal title="Rate Your Session ⭐" onClose={() => setRatingModal(null)}>
+        <Modal title="Rate Your Session" onClose={() => setRatingModal(null)}>
           <p className="text-sm text-gray-500 text-center mb-1">How was your <strong>{ratingModal.serviceName}</strong>?</p>
           <div className="flex gap-2 justify-center my-4">
             {[1,2,3,4,5].map(n => (
@@ -2634,7 +2635,7 @@ export default function PetclubApp({ session, onLogout }) {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-end sm:items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6">
             <div className="text-center mb-4">
-              <div className="text-4xl mb-2">❌</div>
+              <div className="text-4xl mb-2"><Glyph e="❌" /></div>
               <h2 className="text-lg font-extrabold text-gray-900">Cancel Booking?</h2>
               <p className="text-sm text-gray-500 mt-1">{cancelModal.booking.service_name || cancelModal.booking.service_type} · {fmtDate(cancelModal.booking.scheduled_at)}</p>
             </div>
@@ -2648,12 +2649,12 @@ export default function PetclubApp({ session, onLogout }) {
               <div className={`rounded-2xl p-4 mb-4 ${cancelModal.preview.fee_free ? "bg-emerald-50 border border-emerald-200" : "bg-amber-50 border border-amber-200"}`}>
                 {cancelModal.preview.fee_free ? (
                   <>
-                    <p className="text-sm font-extrabold text-emerald-700">✅ Full Refund — {currencySymbol}{cancelModal.preview.total_amount?.toFixed(2)}</p>
+                    <p className="text-sm font-extrabold text-emerald-700"><Glyph e="✅" /> Full Refund — {currencySymbol}{cancelModal.preview.total_amount?.toFixed(2)}</p>
                     <p className="text-xs text-emerald-600 mt-1">You're cancelling more than 1 hour in advance. No cancellation fee.</p>
                   </>
                 ) : (
                   <>
-                    <p className="text-sm font-extrabold text-amber-800">⚠️ Cancellation Fee Applies</p>
+                    <p className="text-sm font-extrabold text-amber-800"><Glyph e="⚠️" /> Cancellation Fee Applies</p>
                     <div className="mt-2 space-y-1 text-xs text-amber-700">
                       <div className="flex justify-between"><span>Total paid</span><span>{currencySymbol}{cancelModal.preview.total_amount?.toFixed(2)}</span></div>
                       <div className="flex justify-between text-red-600"><span>Cancellation fee (under 1hr)</span><span>−{currencySymbol}{cancelModal.preview.cancellation_fee?.toFixed(2)}</span></div>

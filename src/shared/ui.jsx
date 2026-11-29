@@ -1,6 +1,9 @@
 // Author: Sai Kolanupaka
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import * as ui from "./styles.js";
+import { Icon } from "../components/Icon.jsx";
 import { dialog } from "../components/Dialog.jsx";
+import { Glyph } from "../components/Icon.jsx";
 
 /* ── Shared UI ── */
 export const PawLogo = ({ sz = 36 }) => (
@@ -8,33 +11,44 @@ export const PawLogo = ({ sz = 36 }) => (
 );
 
 export const Bdg = ({ text, cls = "" }) => (
-  <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full border ${cls}`}>{text}</span>
+  <span className={`${ui.badge} ${cls}`}>{text}</span>
 );
 
-export const Modal = ({ title, onClose, children, wide }) => (
-  <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-    <div className={`bg-white rounded-2xl w-full ${wide ? "max-w-2xl" : "max-w-md"} shadow-2xl`} onClick={e => e.stopPropagation()}>
-      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-        <h3 className="font-bold text-gray-800 text-base">{title}</h3>
-        <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 text-xl transition">&times;</button>
+/** Bottom sheet on phones, centred dialog on larger screens. Esc and backdrop close it. */
+export function Modal({ title, onClose, children, wide }) {
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = e => { if (e.key === "Escape") onClose?.(); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [onClose]);
+  return (
+    <div className={ui.sheetBackdrop} onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined}
+        className={`${ui.sheet} ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`} onClick={e => e.stopPropagation()}>
+        <div className={ui.sheetHeader}>
+          <h3 className={ui.sheetTitle}>{title}</h3>
+          <button type="button" onClick={onClose} aria-label="Close" className={ui.closeButton}><Icon name="close" size={18} /></button>
+        </div>
+        <div className="modal-scroll flex-1 px-5 sm:px-6 py-5">{children}</div>
       </div>
-      <div className="px-6 py-5 max-h-[75dvh] modal-scroll">{children}</div>
     </div>
-  </div>
-);
+  );
+}
 
 export const Inp = ({ label, hint, ...p }) => (
   <div className="mb-4">
-    {label && <label className="block text-xs font-semibold text-gray-500 mb-1.5">{label}</label>}
-    <input className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100 transition-all bg-white placeholder-gray-400 touch-manipulation" {...p} />
+    {label && <label className={ui.label}>{label}</label>}
+    <input className={ui.field} {...p} />
     {hint && <p className="text-xs text-gray-400 mt-1">{hint}</p>}
   </div>
 );
 
 export const Sel = ({ label, opts, ...p }) => (
   <div className="mb-4">
-    {label && <label className="block text-xs font-semibold text-gray-500 mb-1.5">{label}</label>}
-    <select className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-orange-400 bg-white" {...p}>
+    {label && <label className={ui.label}>{label}</label>}
+    <select className={ui.field} {...p}>
       {opts.map(o => typeof o === "string" ? <option key={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
   </div>
@@ -42,8 +56,8 @@ export const Sel = ({ label, opts, ...p }) => (
 
 export const Txta = ({ label, ...p }) => (
   <div className="mb-4">
-    {label && <label className="block text-xs font-semibold text-gray-500 mb-1.5">{label}</label>}
-    <textarea className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100 resize-none bg-white placeholder-gray-400" rows={3} {...p} />
+    {label && <label className={ui.label}>{label}</label>}
+    <textarea className={`${ui.field} resize-none`} rows={3} {...p} />
   </div>
 );
 
@@ -58,7 +72,7 @@ export const Spinner = ({ full }) => (
 
 export const EmptyState = ({ icon, title, desc }) => (
   <div className="text-center py-16 px-4">
-    <div className="text-5xl mb-4">{icon}</div>
+    <div className="text-5xl mb-4"><Glyph e={icon} /></div>
     <div className="font-bold text-gray-700 text-base mb-1">{title}</div>
     {desc && <div className="text-sm text-gray-400">{desc}</div>}
   </div>
@@ -66,7 +80,7 @@ export const EmptyState = ({ icon, title, desc }) => (
 
 export const StatCard = ({ icon, label, value, sub, gradient, onClick }) => (
   <div onClick={onClick} className={`rounded-2xl p-4 ${gradient} text-white ${onClick ? "cursor-pointer hover:opacity-90 transition" : ""}`}>
-    <div className="text-2xl mb-2">{icon}</div>
+    <div className="text-2xl mb-2"><Glyph e={icon} /></div>
     <div className="text-2xl font-extrabold tracking-tight">{value}</div>
     <div className="text-xs font-semibold opacity-80 mt-0.5">{label}</div>
     {sub && <div className="text-xs opacity-60 mt-0.5">{sub}</div>}
@@ -96,7 +110,7 @@ export const PhotoUpload = ({ value, onChange, label = "Upload photo", hint = "J
       ) : (
         <label className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-xl p-5 cursor-pointer hover:bg-gray-50 hover:border-orange-300 transition-all bg-white"
           onClick={() => fileRef.current?.click()}>
-          <span className="text-3xl mb-2">📷</span>
+          <span className="text-3xl mb-2"><Glyph e="📷" /></span>
           <span className="text-sm font-semibold text-gray-700">{label}</span>
           <span className="text-xs text-gray-400 mt-1">{hint}</span>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handle}/>

@@ -5,6 +5,7 @@ import { AddressPicker } from "../../components/AddressPicker.jsx";
 import EmailVerify from "../../components/EmailVerify.jsx";
 import { getIdTypes, ROLE_CONFIG, SVC_OPTS } from "../../shared/proData.js";
 import { Inp, Sel, Txta, PhotoUpload, PawLogo } from "../../shared/ui.jsx";
+import { Glyph } from "../../components/Icon.jsx";
 
 /* ══════════════════════════════════════════════
    PROFESSIONAL ONBOARDING (4 steps)
@@ -170,7 +171,7 @@ export const ProfessionalOnboarding = ({ session, onComplete }) => {
                 <div className="flex flex-col items-center">
                   <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all
                     ${i < step-1 ? "bg-white text-emerald-600" : i === step-1 ? "bg-white/20 border-2 border-white text-white" : "bg-white/10 text-white/40"}`}>
-                    {i < step-1 ? "✓" : s.icon}
+                    {i < step-1 ? <Glyph e="✅" /> : <Glyph e={s.icon} />}
                   </div>
                   <span className={`text-[10px] mt-1 font-semibold whitespace-nowrap ${i === step-1 ? "text-white" : "text-white/40"}`}>{s.n}</span>
                 </div>
@@ -196,7 +197,7 @@ export const ProfessionalOnboarding = ({ session, onComplete }) => {
                   {[{id:"Groomer",icon:"✂️"},{id:"Trainer",icon:"🐕‍🦺"},{id:"Vet",icon:"🏥"},{id:"Walker",icon:"🦮"},{id:"Boarding",icon:"🏠"}].map(r => (
                     <button key={r.id} type="button" onClick={() => setPickedRole(r.id)}
                       className={`flex flex-col items-center gap-1 py-3 rounded-xl border-2 text-sm font-bold transition-all ${pickedRole === r.id ? "border-orange-400 bg-orange-50 text-orange-600" : "border-gray-200 text-gray-500 hover:border-gray-300"}`}>
-                      <span className="text-xl">{r.icon}</span>{r.id}
+                      <span className="text-xl"><Glyph e={r.icon} /></span>{r.id}
                     </button>
                   ))}
                 </div>
@@ -264,11 +265,11 @@ export const ProfessionalOnboarding = ({ session, onComplete }) => {
 
             {/* Animals / Pet Types Served */}
             <div className="mb-4">
-              <label className="block text-xs font-semibold text-gray-500 mb-2">🐾 Animals You Work With (select all that apply)</label>
+              <label className="block text-xs font-semibold text-gray-500 mb-2"><Glyph e="🐾" /> Animals You Work With (select all that apply)</label>
               <div className="flex flex-wrap gap-2">
                 {(effectiveRole === "Vet"
-                  ? ["🐕 Dogs","🐈 Cats","🐦 Birds","🐇 Rabbits","🐹 Small Animals","🦎 Reptiles / Exotics","🐟 Fish / Aquatic"]
-                  : ["🐕 Dogs","🐈 Cats","🐦 Birds","🐇 Small Animals (rabbits, guinea pigs…)","🦜 Exotic Pets"]
+                  ? ["Dogs","Cats","Birds","Rabbits","Small Animals","Reptiles / Exotics","Fish / Aquatic"]
+                  : ["Dogs","Cats","Birds","Small Animals (rabbits, guinea pigs…)","Exotic Pets"]
                 ).map(t => (
                   <button key={t} type="button" onClick={() => togglePetType(t)}
                     className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-all ${form.pet_types.includes(t) ? "text-white border-transparent shadow-sm" : "border-gray-200 text-gray-600 hover:border-gray-300"}`}
@@ -352,7 +353,7 @@ export const ProfessionalOnboarding = ({ session, onComplete }) => {
             </div>
 
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-500 flex items-start gap-2">
-              <span className="shrink-0 mt-0.5">🔒</span>
+              <span className="shrink-0 mt-0.5"><Glyph e="🔒" /></span>
               <span>Your ID is stored securely and used only for identity verification. It will never be shown to customers or other professionals.</span>
             </div>
           </div>
@@ -365,7 +366,7 @@ export const ProfessionalOnboarding = ({ session, onComplete }) => {
 
             {/* Profile card preview */}
             <div className={`bg-gradient-to-br ${cfg.grad} rounded-2xl p-5 text-white text-center mb-5`}>
-              <div className="text-5xl mb-2">{({ Groomer:"✂️", Trainer:"🐕‍🦺", Vet:"🏥", Walker:"🦮", Boarding:"🏠", Admin:"🛡️", customer:"🐕" })[effectiveRole] || "👤"}</div>
+              <div className="text-5xl mb-2"><Glyph e={({ Groomer:"✂️", Trainer:"🐕‍🦺", Vet:"🏥", Walker:"🦮", Boarding:"🏠", Admin:"🛡️", customer:"🐕" })[effectiveRole] || "👤"} /></div>
               <div className="font-bold text-xl">{form.name || "—"}</div>
               <div className="text-white/80 text-sm">{effectiveRole} · {form.city || "—"}</div>
               {form.experience && <div className="text-white/60 text-xs mt-1">{form.experience} experience</div>}
@@ -383,7 +384,7 @@ export const ProfessionalOnboarding = ({ session, onComplete }) => {
                 ["🔢", "ID Number",  form.idNumber ? `${form.idNumber.slice(0,4)}••••` : "—"],
               ].map(([icon, l, v]) => (
                 <div key={l} className="flex items-center gap-3 py-3 text-sm">
-                  <span className="text-base w-6 shrink-0">{icon}</span>
+                  <span className="text-base w-6 shrink-0"><Glyph e={icon} /></span>
                   <span className="text-gray-400 font-medium w-24 shrink-0">{l}</span>
                   <span className="font-semibold text-gray-700 truncate">{v}</span>
                 </div>
@@ -393,7 +394,7 @@ export const ProfessionalOnboarding = ({ session, onComplete }) => {
             {/* Availability control highlight */}
             <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-800 mb-4">
               <div className="flex items-start gap-2.5">
-                <span className="text-xl shrink-0">🟢</span>
+                <span className="text-xl shrink-0"><Glyph e="🟢" /></span>
                 <div>
                   <strong className="block mb-1">Your schedule, your terms.</strong>
                   Take total control of your schedule. Toggle your status to <strong>Active</strong> or <strong>Offline</strong> with a single tap to instantly manage your local {isIndia ? "70 km" : "30 mile"} radius booking broadcasts — no calls, no back-and-forth.
@@ -402,7 +403,7 @@ export const ProfessionalOnboarding = ({ session, onComplete }) => {
             </div>
 
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 mb-5">
-              <strong>⏳ What happens next?</strong><br/>
+              <strong><Glyph e="⏳" /> What happens next?</strong><br/>
               Your profile will be reviewed within <strong>24–48 hours</strong>. We'll send you a confirmation by email and SMS once approved.
             </div>
           </div>
@@ -424,13 +425,13 @@ export const ProfessionalOnboarding = ({ session, onComplete }) => {
           ) : (
             <button onClick={handleSubmit} disabled={saving}
               className={`flex-1 bg-gradient-to-r ${cfg.grad} text-white font-bold py-3 rounded-2xl shadow-sm hover:opacity-90 disabled:opacity-60 transition text-sm`}>
-              {saving ? "Submitting…" : "Submit Profile 🐾"}
+              {saving ? "Submitting…" : "Submit Profile"}
             </button>
           )}
         </div>
         {saveErr && (
           <div className="mt-3 flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-xl px-4 py-3">
-            <span>⚠️</span><span>{saveErr}</span>
+            <span><Glyph e="⚠️" /></span><span>{saveErr}</span>
           </div>
         )}
         {step === 3 && (

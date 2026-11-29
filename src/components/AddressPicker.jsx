@@ -15,6 +15,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { silentRefresh } from "../api.js";
+import { Glyph } from "./Icon.jsx";
 
 // Strip UTF-8 BOM that Vercel sometimes injects into env var values
 const _stripBom = (v) => (v || '').replace(/^﻿/, '').trim();
@@ -181,7 +182,7 @@ export function AddressPicker({ value, onChange, placeholder, className, token }
         >
           {gpsLoading
             ? <div className="w-4 h-4 border-2 border-orange-300 border-t-orange-500 rounded-full animate-spin"/>
-            : <span className="text-lg">🎯</span>}
+            : <span className="text-lg"><Glyph e="🎯" /></span>}
         </button>
 
         {/* Text input */}
@@ -209,9 +210,8 @@ export function AddressPicker({ value, onChange, placeholder, className, token }
           <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-sm">
             {loading
               ? <span className="inline-block w-4 h-4 border-2 border-orange-300 border-t-orange-500 rounded-full animate-spin"/>
-              : confirmed ? "✅"
-              : blurErr   ? "❌"
-              : "📍"}
+              : <Glyph e={confirmed ? "✅" : blurErr ? "❌" : "📍"}
+                  className={confirmed ? "text-emerald-500" : blurErr ? "text-red-500" : "text-gray-400"} />}
           </span>
         </div>
       </div>
@@ -219,7 +219,7 @@ export function AddressPicker({ value, onChange, placeholder, className, token }
       {/* ── GPS error ── */}
       {gpsError && (
         <div className="mt-1.5 flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
-          <span className="text-red-500 shrink-0 text-sm">⚠️</span>
+          <span className="text-red-500 shrink-0 text-sm"><Glyph e="⚠️" /></span>
           <p className="text-xs text-red-700 font-medium">{gpsError}</p>
         </div>
       )}
@@ -227,7 +227,7 @@ export function AddressPicker({ value, onChange, placeholder, className, token }
       {/* ── Unverified address error ── */}
       {blurErr && !gpsError && (
         <div className="mt-1.5 flex items-start gap-2 bg-red-50 border border-red-400 rounded-xl px-3 py-2">
-          <span className="text-red-500 shrink-0 text-sm">📍</span>
+          <span className="text-red-500 shrink-0 text-sm"><Glyph e="📍" /></span>
           <p className="text-xs text-red-700 font-bold">
             Select your address from the dropdown — free typing is not accepted. This verifies your exact location for dispatch.
           </p>
@@ -280,7 +280,7 @@ export function AddressPicker({ value, onChange, placeholder, className, token }
               onMouseEnter={e => e.currentTarget.style.background = "#fff7ed"}
               onMouseLeave={e => e.currentTarget.style.background = "transparent"}
             >
-              <span style={{ color: "#f97316", marginTop: 2, fontSize: 14, flexShrink: 0 }}>📍</span>
+              <span style={{ color: "#f97316", marginTop: 2, fontSize: 14, flexShrink: 0 }}><Glyph e="📍" /></span>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{
                   fontWeight: 700, fontSize: 14, color: "#1f2937",
@@ -302,7 +302,7 @@ export function AddressPicker({ value, onChange, placeholder, className, token }
                         fontSize: 10, fontWeight: 700, background: "#fff7ed",
                         color: "#ea580c", border: "1px solid #fed7aa",
                         padding: "2px 6px", borderRadius: 6,
-                      }}>📮 {item.postalCode}</span>
+                      }}><Glyph e="📮" /> {item.postalCode}</span>
                     )}
                     {item.city && (
                       <span style={{

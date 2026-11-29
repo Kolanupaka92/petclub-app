@@ -1,6 +1,7 @@
 // Author: Sai Kolanupaka
 import { useState, useEffect, useRef, useCallback } from "react";
 import { api } from "../api.js";
+import { Glyph } from "./Icon.jsx";
 
 /**
  * In-app chat between customer and professional for a specific booking.
@@ -79,7 +80,7 @@ export default function ChatModal({ booking, currentUserId, onClose }) {
         {/* Header */}
         <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-100 shrink-0">
           <div className="w-10 h-10 bg-orange-100 rounded-2xl flex items-center justify-center text-xl shrink-0">
-            {({ Groomer:"✂️", Trainer:"🐕‍🦺", Vet:"🏥", Walker:"🦮", Boarding:"🏠" })[booking.service_type] || "🐾"}
+            <Glyph e={({ Groomer:"✂️", Trainer:"🐕‍🦺", Vet:"🏥", Walker:"🦮", Boarding:"🏠" })[booking.service_type] || "🐾"} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-extrabold text-sm text-gray-900 truncate">{svcLabel}</p>
@@ -95,7 +96,7 @@ export default function ChatModal({ booking, currentUserId, onClose }) {
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
           {messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-6">
-              <div className="text-4xl mb-3">💬</div>
+              <div className="text-4xl mb-3"><Glyph e="💬" /></div>
               <p className="font-bold text-sm text-gray-700">No messages yet</p>
               <p className="text-xs text-gray-400 mt-1">Start the conversation — ask about timing, directions, or anything related to this booking.</p>
             </div>

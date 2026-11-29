@@ -9,6 +9,7 @@ import ChatModal from "../../components/ChatModal.jsx";
 import { fmtDate, fmtTime, rIcon, rColor, rAccent, sColor, aStatusLabel, getIdTypes, ROLE_CONFIG } from "../../shared/proData.js";
 import { Bdg, Modal, Inp, Sel, Txta, Spinner, EmptyState, StatCard, PhotoUpload, PawLogo } from "../../shared/ui.jsx";
 import { dialog } from "../../components/Dialog.jsx";
+import { Glyph } from "../../components/Icon.jsx";
 
 /* ── Countdown Timer (Uber-style request expiry) ── */
 const CountdownTimer = ({ deadline }) => {
@@ -19,11 +20,11 @@ const CountdownTimer = ({ deadline }) => {
     return () => clearInterval(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deadline]);
-  if (secs <= 0) return <span className="text-xs font-bold bg-red-100 text-red-600 px-2.5 py-1 rounded-full">⏰ Expired</span>;
+  if (secs <= 0) return <span className="text-xs font-bold bg-red-100 text-red-600 px-2.5 py-1 rounded-full"><Glyph e="⏰" /> Expired</span>;
   const m = Math.floor(secs / 60), s = secs % 60, urgent = secs < 60;
   return (
     <span className={`font-mono font-bold text-sm px-2.5 py-1 rounded-full ${urgent ? "bg-red-100 text-red-600 animate-pulse" : "bg-orange-100 text-orange-600"}`}>
-      ⏱ {m}:{s.toString().padStart(2,"0")}
+      <Glyph e="⏱" /> {m}:{s.toString().padStart(2,"0")}
     </span>
   );
 };
@@ -94,12 +95,12 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
 
   // "On My Way" — notify customer + start continuous GPS watchPosition
   const startJourney = async (bookingId) => {
-    if (!navigator.geolocation) { showToast("❌ GPS not available on this device."); return; }
+    if (!navigator.geolocation) { showToast("GPS not available on this device."); return; }
     try {
       await api.startJourney(bookingId);
-      showToast("🚗 Journey started! Customer has been notified.");
+      showToast("Journey started! Customer has been notified.");
       setBookings(prev => prev.map(b => b.id === bookingId ? { ...b, assignment_status: 'on_the_way' } : b));
-    } catch (e) { showToast("❌ " + (e.message || "Failed to start journey")); return; }
+    } catch (e) { showToast((e.message || "Failed to start journey")); return; }
     startLocationSharing(bookingId);
   };
 
@@ -107,20 +108,20 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
   const startService = async (bookingId) => {
     try {
       await api.updateBookingStatus(bookingId, 'in_progress');
-      showToast("🔧 Service started! Good luck!");
+      showToast("Service started! Good luck!");
       setBookings(prev => prev.map(b => b.id === bookingId ? { ...b, status: 'in_progress', assignment_status: 'in_progress' } : b));
-    } catch (e) { showToast("❌ " + (e.message || "Failed to start service")); }
+    } catch (e) { showToast((e.message || "Failed to start service")); }
   };
 
   // "Mark Complete" — mark service done by professional
   const markComplete = async (bookingId, notes = "") => {
     try {
       await api.updateBookingStatus(bookingId, 'completed', notes ? { service_notes: notes } : {});
-      showToast("✅ Service marked as complete!");
+      showToast("Service marked as complete!");
       stopLocationSharing();
       setBookings(prev => prev.map(b => b.id === bookingId ? { ...b, status: 'completed', assignment_status: 'completed' } : b));
       setServiceNotes(prev => { const n = { ...prev }; delete n[bookingId]; return n; });
-    } catch (e) { showToast("❌ " + (e.message || "Failed to mark complete")); }
+    } catch (e) { showToast((e.message || "Failed to mark complete")); }
   };
 
   // watchPosition — fires continuously as device moves; throttled to max 1 send/10s
@@ -161,7 +162,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
       },
       (err) => {
         console.warn('[GPS watch error]', err.code, err.message);
-        if (err.code === 1) showToast("⚠️ GPS permission denied — location sharing paused.");
+        if (err.code === 1) showToast("GPS permission denied — location sharing paused.");
       },
       { enableHighAccuracy: true, timeout: 30000, maximumAge: 5000 }
     );
@@ -200,7 +201,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
     releaseWakeLock();
     setSharingLocId(null);
     setBgWarning(false);
-    showToast("📍 Location sharing stopped.");
+    showToast("Location sharing stopped.");
   };
 
   // Clean up on unmount — runs when the pro navigates away mid-journey
@@ -270,7 +271,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
         if (res?.profile?.verification_status === "approved") {
           setProfile(res.profile);
           setAvailable(res.profile.is_available ?? false);
-          showToast("🎉 You're verified! You can now go Online and accept bookings.");
+          showToast("You're verified! You can now go Online and accept bookings.");
         }
       }).catch(() => {});
     }, 30_000);
@@ -293,12 +294,12 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
     setResponding(r => ({ ...r, [bookingId]: action }));
     try {
       const res = await api.respondBooking(bookingId, action);
-      showToast(action === "accept" ? "✅ Booking accepted! Customer notified." : "❌ Request passed to next professional.");
+      showToast(action === "accept" ? "Booking accepted! Customer notified." : "Request passed to next professional.");
       setRequests(prev => prev.filter(r => r.id !== bookingId));
       if (action === "accept") {
         api.getBookings().then(r => setBookings(r.bookings || [])).catch(() => {});
       }
-    } catch (e) { showToast("❌ " + (e.message || "Failed")); }
+    } catch (e) { showToast((e.message || "Failed")); }
     setResponding(r => { const n = {...r}; delete n[bookingId]; return n; });
   };
 
@@ -321,8 +322,8 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
       setProfile(p => ({ ...p, ...editForm, email: p?.email }));
       setEditModal(false);
       if (saved?.email_verification_required) setVerifyEmail(newEmail);
-      showToast(saved?.email_verification_required ? "✅ Saved. Confirm your new email to finish." : "✅ Profile updated!");
-    } catch (e) { showToast("❌ " + e.message); }
+      showToast(saved?.email_verification_required ? "Saved. Confirm your new email to finish." : "Profile updated!");
+    } catch (e) { showToast(e.message); }
     setSaving(false);
   };
 
@@ -331,8 +332,8 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
     try {
       await api.uploadIdPhoto({ docType: idForm.idType, docNumber: idForm.idNumber, docPhoto: idForm.idPhoto });
       setIdModal(false);
-      showToast("✅ ID uploaded — pending admin review");
-    } catch (e) { showToast("❌ " + e.message); }
+      showToast("ID uploaded — pending admin review");
+    } catch (e) { showToast(e.message); }
     setSaving(false);
   };
 
@@ -348,7 +349,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
 
   const ProfileRow = ({ icon, label, value }) => (
     <div className="flex items-start gap-3 px-5 py-3 border-b border-gray-50 last:border-0">
-      <span className="text-base shrink-0 mt-0.5">{icon}</span>
+      <span className="text-base shrink-0 mt-0.5"><Glyph e={icon} /></span>
       <div className="flex-1 min-w-0">
         <div className="text-xs text-gray-400 font-medium">{label}</div>
         <div className="text-sm font-semibold text-gray-700 mt-0.5 break-words">{value || "—"}</div>
@@ -373,23 +374,23 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
           {NAV.map(n => (
             <button key={n.id} onClick={() => setView(n.id)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${view === n.id ? "bg-orange-500 text-white shadow-sm" : "text-gray-400 hover:bg-white/5 hover:text-white"}`}>
-              <span className="text-base">{n.icon}</span>
+              <span className="text-base"><Glyph e={n.icon} /></span>
               <span className="flex-1 text-left">{n.label}</span>
-              {n.badge ? <span className="bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">{n.badge}</span> : null}
+              {n.badge ? <span className="bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center"><Glyph e={n.badge} /></span> : null}
             </button>
           ))}
         </nav>
         <div className="p-4 border-t border-white/5">
           <div className={`bg-gradient-to-br ${grad} rounded-xl p-4 mb-3 text-center`}>
-            <div className="text-3xl mb-1">{rIcon(subRole)}</div>
+            <div className="text-3xl mb-1 text-white flex justify-center"><Glyph e={rIcon(subRole)} /></div>
             <div className="font-bold text-white text-sm truncate">{profile?.name || session.name || "Pro"}</div>
             <div className="text-white/70 text-xs">{subRole}</div>
             <div className={`mt-2 inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-full ${isVerified ? "bg-white/20 text-white" : "bg-white/10 text-white/70"}`}>
-              {isVerified ? (available ? "🟢 Online" : "⏸ Offline") : "⏳ Pending"}
+              {isVerified ? (available ? "Online" : "Offline") : "Pending"}
             </div>
           </div>
           <button onClick={onLogout} className="w-full text-xs text-gray-500 hover:text-red-400 flex items-center justify-center gap-2 py-2 rounded-xl hover:bg-white/5 transition">
-            🚪 Sign Out
+            <Glyph e="🚪" /> Sign Out
           </button>
         </div>
       </aside>
@@ -411,15 +412,15 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                 <button onClick={onLogout} className="text-white/70 text-xs border border-white/20 px-3 py-1.5 rounded-full">Sign out</button>
               </div>
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl border border-white/20">{rIcon(subRole)}</div>
+                <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl text-white border border-white/20"><Glyph e={rIcon(subRole)} /></div>
                 <div className="flex-1">
-                  <div className="text-white/70 text-sm font-medium">Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"} 👋</div>
+                  <div className="text-white/70 text-sm font-medium">Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"}</div>
                   <div className="text-white text-2xl font-extrabold leading-tight mt-0.5">{(profile?.name || session.name || "Pro").split(" ")[0]}</div>
                   <div className="text-white/60 text-sm mt-0.5">{subRole} · {profile?.city || "Set your city"}</div>
                 </div>
                 {isVerified && (
                   <div className={`text-white text-xs font-bold px-3 py-1.5 rounded-full border ${available ? "bg-emerald-500/80 border-emerald-400/40" : "bg-gray-500/60 border-white/10"}`}>
-                    {available ? "🟢 Online" : "⏸ Offline"}
+                    {available ? "Online" : "Offline"}
                   </div>
                 )}
               </div>
@@ -428,7 +429,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
             <div className="px-5 -mt-8">
               {!isVerified ? (
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 flex items-center gap-3 shadow-sm">
-                  <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-xl shrink-0">⏳</div>
+                  <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-xl shrink-0"><Glyph e="⏳" /></div>
                   <div>
                     <div className="font-bold text-amber-800 text-sm">Verification Under Review</div>
                     <div className="text-xs text-amber-700 mt-0.5">Your profile is being reviewed · Expected 24–48 hrs</div>
@@ -439,7 +440,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 flex-1 min-w-0">
                       <div className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 transition-colors ${available ? "bg-emerald-100" : "bg-gray-100"}`}>
-                        {available ? "🟢" : "⏸"}
+                        <Glyph e={available ? "🟢" : "⏸"} className={available ? "text-emerald-600" : "text-gray-500"} />
                       </div>
                       <div className="min-w-0">
                         <div className={`font-bold text-sm ${available ? "text-emerald-800" : "text-gray-700"}`}>
@@ -457,7 +458,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                         setAvailable(next); // optimistic
                         try {
                           await api.setAvailability(next);
-                          showToast(next ? "🟢 You're now Online" : "⏸ You're now Offline");
+                          showToast(next ? "You're now Online" : "You're now Offline");
                         } catch (e) {
                           setAvailable(!next); // revert on failure
                           showToast(e.message || "Failed to update availability", "error");
@@ -484,12 +485,12 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                 </div>
                 {todayBk.length === 0 ? (
                   <div className="px-4 py-8 text-center">
-                    <div className="text-3xl mb-2">📭</div>
+                    <div className="text-3xl mb-2"><Glyph e="📭" /></div>
                     <div className="text-sm text-gray-400">{isVerified ? "No appointments today!" : "Appears after verification."}</div>
                   </div>
                 ) : todayBk.map(b => (
                   <div key={b.id} className="flex items-center gap-3 px-4 py-3 border-b border-gray-50 last:border-0">
-                    <div className="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center text-lg shrink-0">🐕</div>
+                    <div className="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center text-lg shrink-0"><Glyph e="🐕" /></div>
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-sm text-gray-800 truncate">{b.service_name || b.service_type || "Service"}</div>
                       <div className="text-xs text-gray-400">{fmtTime(b.scheduled_at)}</div>
@@ -507,7 +508,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
           <div className="max-w-2xl mx-auto px-5 py-6">
             <div className="flex items-center justify-between mb-2">
               <h1 className="text-2xl font-extrabold text-gray-800">Incoming Requests</h1>
-              <button onClick={refreshRequests} className="text-xs font-semibold text-orange-500 border border-orange-200 px-3 py-1.5 rounded-full hover:bg-orange-50 transition">🔄 Refresh</button>
+              <button onClick={refreshRequests} className="text-xs font-semibold text-orange-500 border border-orange-200 px-3 py-1.5 rounded-full hover:bg-orange-50 transition"><Glyph e="🔄" /> Refresh</button>
             </div>
             <p className="text-xs text-gray-400 mb-5">Accept or Reject within <strong>{health?.config?.booking_response_timeout_mins ?? 5} minutes</strong> — unanswered requests auto-pass to the next professional.</p>
 
@@ -528,7 +529,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                       {/* Urgent banner */}
                       <div className="bg-orange-500 px-4 py-2 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="text-white text-lg">{svcIcon}</span>
+                          <span className="text-white text-lg"><Glyph e={svcIcon} /></span>
                           <span className="text-white font-bold text-sm">New Request!</span>
                         </div>
                         <CountdownTimer deadline={bk.response_deadline}/>
@@ -540,11 +541,11 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                           <div>
                             <div className="font-extrabold text-gray-800 text-base">{bk.service_name || bk.service_type || "Service"}</div>
                             {pet && (
-                              <div className="text-sm text-gray-500 mt-0.5">🐾 {pet.name} {pet.breed ? `· ${pet.breed}` : ""} {pet.species ? `(${pet.species})` : ""}</div>
+                              <div className="text-sm text-gray-500 mt-0.5"><Glyph e="🐾" /> {pet.name} {pet.breed ? `· ${pet.breed}` : ""} {pet.species ? `(${pet.species})` : ""}</div>
                             )}
                             {pet?.health_notes && (
                               <div className="mt-1.5 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
-                                <p className="text-xs font-bold text-rose-700 mb-0.5">⚕️ Health Notes</p>
+                                <p className="text-xs font-bold text-rose-700 mb-0.5"><Glyph e="⚕️" /> Health Notes</p>
                                 <p className="text-xs text-rose-800 leading-relaxed">{pet.health_notes}</p>
                               </div>
                             )}
@@ -561,24 +562,24 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                         {/* Details */}
                         <div className="space-y-1.5 mb-4">
                           <div className="flex items-center gap-2 text-sm text-gray-600">
-                            <span>👤</span>
+                            <span><Glyph e="👤" /></span>
                             <span>{custFirstName} (Customer)</span>
                           </div>
                           {bk.scheduled_at && (
                             <div className="flex items-center gap-2 text-sm text-gray-600">
-                              <span>📅</span>
+                              <span><Glyph e="📅" /></span>
                               <span>{fmtDate(bk.scheduled_at)} at {fmtTime(bk.scheduled_at)}</span>
                             </div>
                           )}
                           {(bk.city || bk.address) && (
                             <div className="flex items-center gap-2 text-sm text-gray-600">
-                              <span>📍</span>
+                              <span><Glyph e="📍" /></span>
                               <span>{[bk.address, bk.city].filter(Boolean).join(", ")}</span>
                             </div>
                           )}
                           {bk.notes && (
                             <div className="flex items-start gap-2 text-sm text-gray-500 italic">
-                              <span>📝</span>
+                              <span><Glyph e="📝" /></span>
                               <span>"{bk.notes}"</span>
                             </div>
                           )}
@@ -590,13 +591,13 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                             disabled={isBusy}
                             onClick={() => handleRespond(bk.id, "reject")}
                             className="flex-1 border-2 border-red-200 text-red-500 font-bold py-3 rounded-xl text-sm hover:bg-red-50 transition disabled:opacity-50">
-                            {isRejecting ? "Passing…" : "❌ Reject"}
+                            {isRejecting ? "Passing…" : "Reject"}
                           </button>
                           <button
                             disabled={isBusy}
                             onClick={() => handleRespond(bk.id, "accept")}
                             className="flex-1 bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm hover:bg-emerald-600 transition disabled:opacity-50 shadow-md">
-                            {isAccepting ? "Accepting…" : "✅ Accept"}
+                            {isAccepting ? "Accepting…" : "Accept"}
                           </button>
                         </div>
                       </div>
@@ -652,37 +653,37 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                             </span>
                             {b.payout_status && (
                               <span className={`ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${b.payout_status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
-                                {b.payout_status === 'paid' ? '✓ Paid' : '⏳ Pending'}
+                                {b.payout_status === 'paid' ? '✓ Paid' : 'Pending'}
                               </span>
                             )}
                           </div>
                         </div>
                       )}
-                      {/* ⚕️ Pet health notes — shown to assigned professional */}
+                      {/* Pet health notes — shown to assigned professional */}
                       {b.pets?.health_notes && (
                         <div className="bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mb-2">
-                          <p className="text-xs font-bold text-rose-700 mb-0.5">⚕️ {b.pets?.name || "Pet"} Health Notes</p>
+                          <p className="text-xs font-bold text-rose-700 mb-0.5"><Glyph e="⚕️" /> {b.pets?.name || "Pet"} Health Notes</p>
                           <p className="text-xs text-rose-800 leading-relaxed">{b.pets.health_notes}</p>
                         </div>
                       )}
-                      {/* 🗺️ Navigate to customer — shown when coords available */}
+                      {/* Navigate to customer — shown when coords available */}
                       {(b.address_lat && b.address_lng) && (
                         <a
                           href={`https://www.google.com/maps/dir/?api=1&destination=${b.address_lat},${b.address_lng}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="w-full flex items-center justify-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 font-bold text-xs py-2.5 rounded-xl transition-all hover:bg-blue-100 active:scale-[0.97] mb-2">
-                          🗺️ Navigate to Customer
+                          <Glyph e="🗺️" /> Navigate to Customer
                         </a>
                       )}
-                      {/* 🚗 On My Way + 📍 Location sharing */}
+                      {/* On My Way + Location sharing */}
                       {isActive && (
                         b.assignment_status === 'confirmed' ? (
                           <div className="space-y-2">
                             <button
                               onClick={() => startJourney(b.id)}
                               className="w-full flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 active:scale-[0.97] text-white font-bold text-sm py-3 rounded-xl transition-all shadow-md">
-                              🚗 I&apos;m On My Way — Start Journey
+                              <Glyph e="🚗" /> I&apos;m On My Way — Start Journey
                             </button>
                             {/* Emergency cancel — professional unable to attend */}
                             <button
@@ -693,10 +694,10 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                                   stopLocationSharing();
                                   setBookings(prev => prev.filter(bk => bk.id !== b.id));
                                   showToast("Booking returned to queue. Customer will be notified.", "success");
-                                } catch (e) { showToast("❌ " + (e.message || "Failed"), "error"); }
+                                } catch (e) { showToast((e.message || "Failed"), "error"); }
                               }}
                               className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-gray-400 border border-gray-200 rounded-xl py-2 hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition">
-                              ⚠️ Emergency Cancel — Can&apos;t Attend
+                              <Glyph e="⚠️" /> Emergency Cancel — Can&apos;t Attend
                             </button>
                           </div>
                         ) : b.assignment_status === 'on_the_way' ? (
@@ -709,13 +710,13 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                                 </div>
                                 {bgWarning && (
                                   <div className="bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 text-xs text-amber-800 font-semibold">
-                                    ⚠️ App is in background — keep screen ON for GPS accuracy.
+                                    <Glyph e="⚠️" /> App is in background — keep screen ON for GPS accuracy.
                                   </div>
                                 )}
                                 <button
                                   onClick={stopLocationSharing}
                                   className="w-full flex items-center justify-center gap-2 bg-red-50 border border-red-200 text-red-600 font-bold text-xs py-2.5 rounded-xl transition-all hover:bg-red-100 active:scale-[0.97]">
-                                  ⏹ Stop Sharing Location
+                                  <Glyph e="⏹" /> Stop Sharing Location
                                 </button>
                               </>
                             ) : (
@@ -727,14 +728,14 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                                 <button
                                   onClick={() => startLocationSharing(b.id)}
                                   className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.97] text-white font-bold text-xs py-2.5 rounded-xl transition-all shadow-sm">
-                                  📍 Resume Location Sharing
+                                  <Glyph e="📍" /> Resume Location Sharing
                                 </button>
                               </>
                             )}
                             <button
                               onClick={() => startService(b.id)}
                               className="w-full flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 active:scale-[0.97] text-white font-bold text-sm py-3 rounded-xl transition-all shadow-md">
-                              🔧 I&apos;ve Arrived — Start Service
+                              <Glyph e="🔧" /> I&apos;ve Arrived — Start Service
                             </button>
                           </div>
                         ) : b.assignment_status === 'in_progress' ? (
@@ -747,13 +748,13 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                                 </div>
                                 {bgWarning && (
                                   <div className="bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 text-xs text-amber-800 font-semibold">
-                                    ⚠️ Keep screen ON for GPS accuracy.
+                                    <Glyph e="⚠️" /> Keep screen ON for GPS accuracy.
                                   </div>
                                 )}
                                 <button
                                   onClick={stopLocationSharing}
                                   className="w-full flex items-center justify-center gap-2 bg-red-50 border border-red-200 text-red-600 font-bold text-xs py-2.5 rounded-xl transition-all hover:bg-red-100 active:scale-[0.97]">
-                                  ⏹ Stop Sharing Location
+                                  <Glyph e="⏹" /> Stop Sharing Location
                                 </button>
                               </>
                             ) : (
@@ -773,7 +774,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                             <button
                               onClick={() => markComplete(b.id, serviceNotes[b.id] || "")}
                               className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.97] text-white font-bold text-sm py-3 rounded-xl transition-all shadow-md">
-                              ✅ Mark Service Complete
+                              <Glyph e="✅" /> Mark Service Complete
                             </button>
                             {/* No-show button — customer not at location */}
                             <button
@@ -789,14 +790,14 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                                 setNoShowLoading(null);
                               }}
                               className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-gray-400 border border-gray-200 rounded-xl py-2 hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition disabled:opacity-50">
-                              {noShowLoading === b.id ? "Processing…" : "🚫 Customer No-Show"}
+                              {noShowLoading === b.id ? "Processing…" : "Customer No-Show"}
                             </button>
                           </div>
                         ) : (
                           <button
                             onClick={() => startLocationSharing(b.id)}
                             className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.97] text-white font-bold text-xs py-2.5 rounded-xl transition-all shadow-sm">
-                            📍 Share My Location with Customer
+                            <Glyph e="📍" /> Share My Location with Customer
                           </button>
                         )
                       )}
@@ -815,7 +816,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                             setNoShowLoading(null);
                           }}
                           className="mt-2 w-full flex items-center justify-center gap-2 text-xs font-semibold text-gray-400 border border-gray-200 rounded-xl py-2 hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition disabled:opacity-50">
-                          🚫 Customer No-Show
+                          <Glyph e="🚫" /> Customer No-Show
                         </button>
                       )}
                       {/* Chat with customer */}
@@ -823,7 +824,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                         <button
                           onClick={() => setChatBooking(b)}
                           className="mt-2 w-full flex items-center justify-center gap-2 text-xs font-bold text-blue-600 border border-blue-200 bg-blue-50 rounded-xl py-2 hover:bg-blue-100 transition">
-                          <span>💬</span> Chat with Customer
+                          <span><Glyph e="💬" /></span> Chat with Customer
                         </button>
                       )}
                     </div>
@@ -876,13 +877,13 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                   <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-3 flex items-center justify-between">
                     <div>
-                      <p className="text-white font-bold text-sm">📅 This Week's Earnings</p>
+                      <p className="text-white font-bold text-sm"><Glyph e="📅" /> This Week's Earnings</p>
                       <p className="text-emerald-100 text-xs mt-0.5">{fmtShort(thisMonday)} – {fmtShort(thisSat)}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-[10px] text-emerald-200 font-semibold uppercase tracking-wide">Next Payout</p>
                       <p className="text-white font-extrabold text-sm">
-                        {daysUntilSat === 0 ? 'Today 🎉' : `${fmtShort(nextPayout)} (${daysUntilSat}d)`}
+                        {daysUntilSat === 0 ? 'Today' : `${fmtShort(nextPayout)} (${daysUntilSat}d)`}
                       </p>
                     </div>
                   </div>
@@ -923,10 +924,10 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                     </div>
                     {/* Payout countdown */}
                     <div className="bg-violet-50 border border-violet-100 rounded-xl px-3 py-2.5 flex items-center gap-2">
-                      <span className="text-lg shrink-0">💸</span>
+                      <span className="text-lg shrink-0"><Glyph e="💸" /></span>
                       <div>
                         <p className="text-xs font-bold text-violet-800">
-                          {daysUntilSat === 0 ? '🎉 Payout processing today — check your bank by 6 PM!' : `Payout in ${daysUntilSat} day${daysUntilSat !== 1 ? 's' : ''} — ${nextPayout.toLocaleDateString(numLocale, { weekday:'short', day:'numeric', month:'short' })}`}
+                          {daysUntilSat === 0 ? 'Payout processing today — check your bank by 6 PM!' : `Payout in ${daysUntilSat} day${daysUntilSat !== 1 ? 's' : ''} — ${nextPayout.toLocaleDateString(numLocale, { weekday:'short', day:'numeric', month:'short' })}`}
                         </p>
                         <p className="text-[10px] text-violet-600 mt-0.5">This week's 70% share transferred directly to your bank. Every Saturday.</p>
                       </div>
@@ -961,7 +962,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                 <button
                   onClick={() => setPayoutModal(true)}
                   className="mt-3 w-full bg-white/20 hover:bg-white/30 active:scale-[0.98] text-white font-bold text-sm py-2.5 rounded-xl transition-all">
-                  💰 Request Payout — {currencySymbol}{parseFloat(earnings?.pending ?? 0).toFixed(2)} Pending
+                  <Glyph e="💰" /> Request Payout — {currencySymbol}{parseFloat(earnings?.pending ?? 0).toFixed(2)} Pending
                 </button>
               )}
             </div>
@@ -986,7 +987,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                       <div className="text-right shrink-0">
                         <div className="font-extrabold text-sm text-emerald-600">{currencySymbol}{parseFloat(b.provider_earnings || 0).toFixed(2)}</div>
                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${b.payout_status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
-                          {b.payout_status === 'paid' ? '✓ Paid' : '⏳ Pending'}
+                          {b.payout_status === 'paid' ? '✓ Paid' : 'Pending'}
                         </span>
                       </div>
                     </div>
@@ -998,7 +999,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
             {/* ── Partner Compensation Breakdown ── */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               <div className="bg-gradient-to-r from-gray-900 to-gray-800 px-4 py-3">
-                <p className="text-white font-bold text-sm">💼 Your Partner Compensation</p>
+                <p className="text-white font-bold text-sm"><Glyph e="💼" /> Your Partner Compensation</p>
                 <p className="text-gray-400 text-xs mt-0.5">PETclub Partner Network Agreement</p>
               </div>
 
@@ -1011,7 +1012,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
               <div className="p-4 space-y-4">
                 {/* Commission */}
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 bg-orange-100 rounded-xl flex items-center justify-center text-lg shrink-0">💰</div>
+                  <div className="w-9 h-9 bg-orange-100 rounded-xl flex items-center justify-center text-lg shrink-0"><Glyph e="💰" /></div>
                   <div className="flex-1">
                     <p className="font-bold text-sm text-gray-800">70% Service Commission</p>
                     <p className="text-xs text-gray-500 mt-0.5">You keep 70% of every service including upsells at the customer's doorstep. PETclub retains 30%.</p>
@@ -1023,7 +1024,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
 
                 {/* Tips */}
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 bg-emerald-100 rounded-xl flex items-center justify-center text-lg shrink-0">🎁</div>
+                  <div className="w-9 h-9 bg-emerald-100 rounded-xl flex items-center justify-center text-lg shrink-0"><Glyph e="🎁" /></div>
                   <div className="flex-1">
                     <p className="font-bold text-sm text-gray-800">100% Gratuity</p>
                     <p className="text-xs text-gray-500 mt-0.5">All tips — cash or in-app — are entirely yours. PETclub takes zero commission on tips.</p>
@@ -1034,7 +1035,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
 
                 {/* Weekly settlement */}
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 bg-violet-100 rounded-xl flex items-center justify-center text-lg shrink-0">📅</div>
+                  <div className="w-9 h-9 bg-violet-100 rounded-xl flex items-center justify-center text-lg shrink-0"><Glyph e="📅" /></div>
                   <div className="flex-1">
                     <p className="font-bold text-sm text-gray-800">Weekly Settlement — Every Saturday</p>
                     <p className="text-xs text-gray-500 mt-0.5">Itemized statement sent via WhatsApp/App showing jobs, commission, and bonuses. Direct bank transfer.</p>
@@ -1043,7 +1044,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
 
                 {/* Performance incentives */}
                 <div>
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">🏆 Performance Incentives</p>
+                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2"><Glyph e="🏆" /> Performance Incentives</p>
                   <div className="space-y-1.5">
                     {[
                       { icon:"🥇", label:"Elite Award",            desc:`Top performer monthly — ${currencySymbol}${isIndia ? "1,500" : "50"} bonus + Gold badge 30 days` },
@@ -1051,7 +1052,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                       { icon:"✅", label:"Reliability Bonus",       desc:`${currencySymbol}${isIndia ? "750" : "50"}/month for 80+ jobs with zero last-minute cancellations` },
                     ].map(item => (
                       <div key={item.label} className="flex items-center gap-2.5 bg-gray-50 rounded-xl px-3 py-2">
-                        <span className="text-base shrink-0">{item.icon}</span>
+                        <span className="text-base shrink-0"><Glyph e={item.icon} /></span>
                         <div className="min-w-0">
                           <span className="text-xs font-bold text-gray-700">{item.label} — </span>
                           <span className="text-xs text-gray-500">{item.desc}</span>
@@ -1074,13 +1075,13 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                 <button onClick={onLogout} className="text-white/70 text-xs border border-white/20 px-3 py-1.5 rounded-full">Sign out</button>
               </div>
               <div className="text-center">
-                <div className="w-20 h-20 bg-white/20 border-2 border-white/30 rounded-3xl flex items-center justify-center text-5xl mx-auto mb-3">{rIcon(subRole)}</div>
+                <div className="w-20 h-20 bg-white/20 border-2 border-white/30 rounded-3xl flex items-center justify-center text-5xl text-white mx-auto mb-3"><Glyph e={rIcon(subRole)} /></div>
                 <h2 className="text-white text-xl font-extrabold">{profile?.name || session.name}</h2>
                 <p className="text-white/70 text-sm mt-1">{subRole} · {profile?.city || "—"}</p>
                 <div className="flex justify-center gap-2 mt-3 flex-wrap">
-                  {profile?.rating > 0 && <span className="bg-white/20 text-white text-xs font-semibold px-3 py-1 rounded-full">⭐ {profile.rating}</span>}
+                  {profile?.rating > 0 && <span className="bg-white/20 text-white text-xs font-semibold px-3 py-1 rounded-full"><Glyph e="⭐" /> {profile.rating}</span>}
                   <span className={`text-xs font-semibold px-3 py-1 rounded-full ${isVerified ? "bg-white/20 text-white" : "bg-white/10 text-white/70"}`}>
-                    {isVerified ? "✅ Verified" : "⏳ Pending Review"}
+                    {isVerified ? "Verified" : "Pending Review"}
                   </span>
                 </div>
               </div>
@@ -1096,7 +1097,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                     setEditForm({ name: profile?.name || session.name, email: profile?.email || "", city: profile?.city || "", langs: profile?.langs || "", service_areas: profile?.service_areas || "", bio: profile?.bio || "", experience: profile?.experience || "", certification: profile?.certification || "", license_number: profile?.license_number || "", clinic_name: profile?.clinic_name || "", price_basic: profile?.price_basic || "", price_full: profile?.price_full || "", price_custom: profile?.price_custom || "" });
                     setEditModal(true);
                   }} className="flex items-center gap-1 text-xs font-semibold text-orange-500 border border-orange-200 px-3 py-1.5 rounded-full hover:bg-orange-50 transition">
-                    ✏️ Edit
+                    <Glyph e="✏️" /> Edit
                   </button>
                 </div>
                 <ProfileRow icon="📱" label="Phone"      value={profile?.phone || session.phone}/>
@@ -1119,7 +1120,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                 <ProfileRow icon="🌍" label="Service Areas" value={profile?.service_areas}/>
                 {Array.isArray(profile?.pet_types) && profile.pet_types.length > 0 && (
                   <div className="px-5 py-3 border-b border-gray-50">
-                    <div className="text-xs text-gray-400 font-medium mb-2">🐾 Animals I Work With</div>
+                    <div className="text-xs text-gray-400 font-medium mb-2"><Glyph e="🐾" /> Animals I Work With</div>
                     <div className="flex flex-wrap gap-1.5">
                       {profile.pet_types.map(t => (
                         <span key={t} className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-orange-600">{t}</span>
@@ -1175,7 +1176,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                     setIdForm({ idType: idTypes[0]?.value || "", idNumber: "", idPhoto: null });
                     setIdModal(true);
                   }} className="flex items-center gap-1 text-xs font-semibold text-blue-500 border border-blue-200 px-3 py-1.5 rounded-full hover:bg-blue-50 transition">
-                    📷 Update ID
+                    <Glyph e="📷" /> Update ID
                   </button>
                 </div>
                 <div className="px-5 py-4">
@@ -1187,7 +1188,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                     </div>
                   </div>
                   <div className={`flex items-center gap-3 p-3 rounded-xl border ${isVerified ? "bg-emerald-50 border-emerald-200" : "bg-amber-50 border-amber-200"}`}>
-                    <span className="text-xl">{isVerified ? "✅" : "⏳"}</span>
+                    <span className="text-xl"><Glyph e={isVerified ? "✅" : "⏳"} /></span>
                     <div>
                       <div className="text-xs font-bold text-gray-700">{isVerified ? "ID Verified" : "ID Under Review"}</div>
                       <div className="text-xs text-gray-500">{isVerified ? "Your identity has been confirmed by the PETclub team." : "Usually reviewed within 24–48 hours of submission."}</div>
@@ -1197,7 +1198,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
               </div>
 
               <button onClick={onLogout} className="w-full border-2 border-red-100 text-red-400 font-semibold py-3 rounded-2xl text-sm hover:bg-red-50 transition-colors">
-                🚪 Sign Out
+                <Glyph e="🚪" /> Sign Out
               </button>
             </div>
           </div>
@@ -1212,8 +1213,8 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
               className={`flex-1 flex flex-col items-center py-3 text-xs font-semibold transition-colors relative ${view === n.id ? "text-orange-500" : "text-gray-400"}`}>
               {view === n.id && <div className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-orange-500 rounded-full"/>}
               <span className="relative">
-                <span className="text-xl">{n.icon}</span>
-                {n.badge ? <span className="absolute -top-1 -right-2 bg-red-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">{n.badge}</span> : null}
+                <span className="text-xl"><Glyph e={n.icon} /></span>
+                {n.badge ? <span className="absolute -top-1 -right-2 bg-red-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center"><Glyph e={n.badge} /></span> : null}
               </span>
               <span className="mt-0.5">{n.label}</span>
             </button>
@@ -1228,7 +1229,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
             email={verifyEmail}
             skipLabel="Keep my current email"
             onSkip={() => setVerifyEmail(null)}
-            onVerified={verified => { setProfile(p => ({ ...p, email: verified })); setVerifyEmail(null); showToast("✅ Email confirmed!"); }}
+            onVerified={verified => { setProfile(p => ({ ...p, email: verified })); setVerifyEmail(null); showToast("Email confirmed!"); }}
           />
         </Modal>
       )}
@@ -1275,7 +1276,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
             <label className="block text-xs font-semibold text-gray-500 mb-2">ID Photo (front side)</label>
             <PhotoUpload value={idForm.idPhoto} onChange={(b64) => setIdForm(f => ({...f, idPhoto:b64}))} label="Upload ID photo" hint="JPG / PNG · Max 5 MB"/>
           </div>
-          <p className="text-xs text-gray-400 mb-4">🔒 Seen only by PETclub admins. Never shared publicly.</p>
+          <p className="text-xs text-gray-400 mb-4"><Glyph e="🔒" /> Seen only by PETclub admins. Never shared publicly.</p>
           <button onClick={saveId} disabled={saving || !idForm.idNumber.trim()} className="w-full bg-blue-600 text-white font-bold py-3.5 rounded-2xl hover:bg-blue-700 disabled:opacity-60 transition">
             {saving ? "Uploading…" : "Submit ID"}
           </button>
@@ -1293,7 +1294,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
 
       {/* Payout request modal — collect bank / UPI details before submitting */}
       {payoutModal && (
-        <Modal title="Request Payout 💰" onClose={() => setPayoutModal(false)}>
+        <Modal title="Request Payout" onClose={() => setPayoutModal(false)}>
           <p className="text-xs text-gray-500 mb-4">
             Enter your payout details. Admin will transfer your pending earnings within 2 business days.
           </p>
@@ -1305,7 +1306,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                 key={t}
                 onClick={() => setPayoutForm(f => ({ ...f, payment_type: t }))}
                 className={`flex-1 py-2 rounded-xl text-sm font-bold border transition ${payoutForm.payment_type === t ? "bg-orange-500 text-white border-orange-500" : "bg-white text-gray-600 border-gray-200"}`}>
-                {t === "upi" ? "📱 UPI" : "🏦 Bank Transfer"}
+                {t === "upi" ? "UPI" : "Bank Transfer"}
               </button>
             ))}
           </div>
@@ -1342,7 +1343,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
           )}
 
           <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-4 text-xs text-amber-800">
-            ⚠️ Double-check your details — incorrect information may delay your payout.
+            <Glyph e="⚠️" /> Double-check your details — incorrect information may delay your payout.
           </div>
 
           <button
@@ -1355,8 +1356,8 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
                   : { payment_type: "bank", bank_name: payoutForm.bank_name.trim(), account_holder: payoutForm.account_holder.trim(), account_number: payoutForm.account_number.trim(), ifsc_code: payoutForm.ifsc_code.trim().toUpperCase() };
                 await api.requestPayout(payload);
                 setPayoutModal(false);
-                showToast("✅ Payout request sent! You'll receive payment within 2 business days.");
-              } catch (e) { showToast("❌ " + (e.message || "Payout request failed")); }
+                showToast("Payout request sent! You'll receive payment within 2 business days.");
+              } catch (e) { showToast((e.message || "Payout request failed")); }
               finally { setPayoutSaving(false); }
             }}
             className="w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold py-3.5 rounded-2xl transition">

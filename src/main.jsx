@@ -34,6 +34,7 @@ import { clearToken, api, logout } from "./api.js";
 import { initPushNotifications } from "./firebase.js";
 import { clearGpsDb } from "./utils/gpsBuffer.js";
 import { DialogHost } from "./components/Dialog.jsx";
+import { Glyph } from "./components/Icon.jsx";
 
 /* ── Error Boundary ─────────────────────────────────────────────────────────
  * Catches render errors in any child component and shows a friendly recovery
@@ -59,7 +60,7 @@ class ErrorBoundary extends Component {
     };
     return (
       <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#fff8f0", padding: "24px", fontFamily: "system-ui,-apple-system,sans-serif", textAlign: "center" }}>
-        <div style={{ fontSize: 52, marginBottom: 12 }}>🐾</div>
+        <div style={{ fontSize: 52, marginBottom: 12 }}><Glyph e="🐾" /></div>
         <h2 style={{ fontSize: 20, fontWeight: 800, color: "#c2410c", marginBottom: 8 }}>Something went wrong</h2>
         <p style={{ fontSize: 14, color: "#7c2d12", maxWidth: 340, lineHeight: 1.6, marginBottom: 20 }}>
           PETclub hit an unexpected error. Your data is safe — please reload to continue.
@@ -67,12 +68,12 @@ class ErrorBoundary extends Component {
         <button
           onClick={() => window.location.reload()}
           style={{ background: "#f97316", color: "#fff", fontWeight: 700, fontSize: 14, padding: "12px 28px", borderRadius: 12, border: "none", cursor: "pointer", marginBottom: 12 }}>
-          🔄 Reload App
+          <Glyph e="🔄" /> Reload App
         </button>
         <button
           onClick={copyDetails}
           style={{ background: "transparent", color: "#9a3412", fontWeight: 600, fontSize: 12, padding: "8px 20px", borderRadius: 10, border: "1px solid #fed7aa", cursor: "pointer" }}>
-          {copied ? "✅ Copied!" : "📋 Copy error details"}
+          {copied ? "Copied!" : "Copy error details"}
         </button>
         {process.env.NODE_ENV !== "production" && (
           <pre style={{ marginTop: 20, fontSize: 11, color: "#6b7280", textAlign: "left", maxWidth: 500, overflow: "auto", background: "#f3f4f6", padding: 12, borderRadius: 8 }}>
@@ -116,9 +117,9 @@ function PendingApproval({ session, onLogout, onApproved }) {
         saveSession(updated);
         onApproved(updated);
       } else if (vs === "rejected") {
-        setMsg(`❌ Your application was not approved. Please contact ${import.meta.env.VITE_SUPPORT_EMAIL || 'support@mypetclub.app'}`);
+        setMsg(`Your application was not approved. Please contact ${import.meta.env.VITE_SUPPORT_EMAIL || 'support@mypetclub.app'}`);
       } else {
-        setMsg("⏳ Still under review. Check back in a few hours.");
+        setMsg("Still under review. Check back in a few hours.");
       }
     } catch {
       setMsg("Could not reach server. Please try again.");
@@ -135,7 +136,7 @@ function PendingApproval({ session, onLogout, onApproved }) {
           <img src="/icon.svg" alt="PETclub" className="w-9 h-9 rounded-xl" />
           <span className="font-extrabold text-gray-900 text-xl tracking-tight">PET<span className="text-orange-500">club</span></span>
         </div>
-        <div className="text-5xl mb-4">⏳</div>
+        <div className="text-5xl mb-4"><Glyph e="⏳" /></div>
         <h1 className="text-2xl font-extrabold text-gray-800 mb-2">Application Submitted!</h1>
         <p className="text-gray-500 text-sm mb-6 leading-relaxed">
           Your {subRole} profile is under review by the PETclub team.
@@ -143,21 +144,21 @@ function PendingApproval({ session, onLogout, onApproved }) {
         </p>
         <div className="bg-orange-50 border border-orange-200 rounded-2xl p-5 mb-6 text-left space-y-3">
           <div className="flex items-start gap-3">
-            <span className="text-lg">📋</span>
+            <span className="text-lg"><Glyph e="📋" /></span>
             <div>
               <div className="font-bold text-sm text-gray-800">What happens next?</div>
               <div className="text-xs text-gray-500 mt-0.5">Our team reviews your profile and contact details.</div>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <span className="text-lg">📧</span>
+            <span className="text-lg"><Glyph e="📧" /></span>
             <div>
               <div className="font-bold text-sm text-gray-800">Email &amp; SMS Notification</div>
               <div className="text-xs text-gray-500 mt-0.5">You'll be notified at {session?.phone} once approved.</div>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <span className="text-lg">✅</span>
+            <span className="text-lg"><Glyph e="✅" /></span>
             <div>
               <div className="font-bold text-sm text-gray-800">Full Access</div>
               <div className="text-xs text-gray-500 mt-0.5">Once approved, tap "Check Status" below — no re-login needed.</div>
@@ -177,11 +178,11 @@ function PendingApproval({ session, onLogout, onApproved }) {
           onClick={checkStatus}
           disabled={checking}
           className="w-full bg-orange-500 text-white font-bold py-3 rounded-xl text-sm hover:bg-orange-600 transition mb-3 disabled:opacity-60">
-          {checking ? "Checking…" : "🔄 Check Approval Status"}
+          {checking ? "Checking…" : "Check Approval Status"}
         </button>
         <button onClick={onLogout}
           className="w-full border border-gray-200 text-gray-500 font-semibold py-3 rounded-xl text-sm hover:bg-gray-100 transition">
-          🚪 Sign Out
+          <Glyph e="🚪" /> Sign Out
         </button>
       </div>
     </div>
@@ -426,7 +427,7 @@ function Root() {
       {warnVisible && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-2xl p-7 max-w-xs w-full text-center animate-fade-in">
-            <div className="text-5xl mb-3">⏱️</div>
+            <div className="text-5xl mb-3"><Glyph e="⏱️" /></div>
             <h2 className="text-lg font-extrabold text-gray-900 mb-1">Still there?</h2>
             <p className="text-sm text-gray-500 mb-5">
               You'll be signed out in{" "}
@@ -436,7 +437,7 @@ function Root() {
             <button
               onClick={resetTimer}
               className="w-full bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl text-sm transition-all shadow-sm">
-              ✅ Stay Signed In
+              <Glyph e="✅" /> Stay Signed In
             </button>
             <button
               onClick={doLogout}
@@ -452,7 +453,7 @@ function Root() {
 
 // ── Version banner ────────────────────────────────────────────────────────
 console.info(
-  `%c🐾 PETclub%c v${__APP_VERSION__}`,
+  `%c PETclub%c v${__APP_VERSION__}`,
   'color:#f97316;font-weight:900;font-size:14px',
   'color:#94a3b8;font-size:12px'
 );

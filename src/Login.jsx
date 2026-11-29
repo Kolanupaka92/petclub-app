@@ -9,6 +9,7 @@ import { initPhoneAuth, sendPhoneOtp, verifyPhoneOtp, clearPhoneAuth } from "./f
 import { AddressPicker } from "./components/AddressPicker.jsx";
 import EmailVerify from "./components/EmailVerify.jsx";
 import { MATCH_RADIUS } from "./LandingPage.jsx";
+import { Icon, IconTile, Glyph } from "./components/Icon.jsx";
 
 /* ── Constants ── */
 const COUNTRIES = [
@@ -18,7 +19,7 @@ const COUNTRIES = [
 
 const ROLES = [
   {
-    id: "customer", icon: "🐾", label: "Pet Owner",
+    id: "customer", icon: "owner", tone: "brand", label: "Pet Owner",
     color: "#f97316", bg: "#fff7ed", border: "#fed7aa", textColor: "#c2410c",
     instant: true,
     tagline: "Book services for your pet",
@@ -26,7 +27,7 @@ const ROLES = [
     perks: ["Book grooming, training & vet care", "Digital health records", "Real-time service tracking"],
   },
   {
-    id: "Groomer", icon: "✂️", label: "Groomer",
+    id: "Groomer", icon: "groomer", tone: "violet", label: "Groomer",
     color: "#7c3aed", bg: "#f5f3ff", border: "#ddd6fe", textColor: "#6d28d9",
     instant: false,
     tagline: "Offer professional grooming",
@@ -34,7 +35,7 @@ const ROLES = [
     perks: ["Get discovered by pet owners", "Manage bookings & schedule", "Build 5-star reviews"],
   },
   {
-    id: "Trainer", icon: "🐕‍🦺", label: "Dog Trainer",
+    id: "Trainer", icon: "trainer", tone: "blue", label: "Dog Trainer",
     color: "#2563eb", bg: "#eff6ff", border: "#bfdbfe", textColor: "#1d4ed8",
     instant: false,
     tagline: "Provide training & coaching",
@@ -42,7 +43,7 @@ const ROLES = [
     perks: ["Set your own rates & availability", "Certified trainer badge", "Progress reports for clients"],
   },
   {
-    id: "Vet", icon: "🏥", label: "Veterinarian",
+    id: "Vet", icon: "vetRole", tone: "emerald", label: "Veterinarian",
     color: "#059669", bg: "#ecfdf5", border: "#a7f3d0", textColor: "#047857",
     instant: false,
     tagline: "Offer vet care & consults",
@@ -50,7 +51,7 @@ const ROLES = [
     perks: ["In-clinic & home visit bookings", "Digital prescription records", "Verified vet badge"],
   },
   {
-    id: "Walker", icon: "🦮", label: "Dog Walker",
+    id: "Walker", icon: "walker", tone: "green", label: "Dog Walker",
     color: "#16a34a", bg: "#f0fdf4", border: "#bbf7d0", textColor: "#15803d",
     instant: false,
     tagline: "GPS-tracked walks for dogs",
@@ -58,7 +59,7 @@ const ROLES = [
     perks: ["GPS-tracked walk reports sent to owners", "Flexible daily schedule", "Verified walker badge"],
   },
   {
-    id: "Boarding", icon: "🏠", label: "Pet Boarder",
+    id: "Boarding", icon: "boarding", tone: "amber", label: "Pet Boarder",
     color: "#d97706", bg: "#fffbeb", border: "#fde68a", textColor: "#b45309",
     instant: false,
     tagline: "Cage-free home stays for pets",
@@ -251,7 +252,7 @@ const DocUploadBox = ({ preview, onFile, onClear, accept = "image/*", label, hin
     </div>
   ) : (
     <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-xl p-4 cursor-pointer hover:bg-slate-100/50 transition bg-white/50">
-      <span className="text-2xl mb-1">📷</span>
+      <span className="text-2xl mb-1"><Glyph e="📷" /></span>
       <span className="text-sm font-semibold text-slate-600">{label || "Upload photo"}</span>
       <span className="text-xs text-gray-400 mt-0.5">{hint || "JPG / PNG · Max 5 MB"}</span>
       <input type="file" accept={accept} className="hidden" onChange={onFile}/>
@@ -272,16 +273,13 @@ function RoleCard({ r, id, onPick }) {
         className="w-full flex items-center gap-3.5 p-4 rounded-2xl border-2 border-gray-100 bg-white hover:shadow-md transition-all group text-left"
         onMouseEnter={e => e.currentTarget.style.borderColor = r.border}
         onMouseLeave={e => e.currentTarget.style.borderColor = "#f1f5f9"}>
-        <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 shadow-sm transition-transform group-hover:scale-105"
-          style={{background: r.bg, border: `2px solid ${r.border}`}}>
-          {r.icon}
-        </div>
+        <IconTile name={r.icon} tone={r.tone} className="transition-transform group-hover:scale-105" />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-bold text-gray-900 text-sm">{r.label}</span>
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+            <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
               r.instant ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-amber-50 border-amber-200 text-amber-700"
-            }`}>{r.instant ? "✅ Instant" : "⏳ 24–48h review"}</span>
+            }`}><Icon name={r.instant ? "success" : "pending"} size={11} strokeWidth={2.5} />{r.instant ? "Instant" : "24–48h review"}</span>
           </div>
           <p className="text-xs text-gray-400 mt-0.5 truncate">{r.tagline}</p>
         </div>
@@ -463,7 +461,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
           setPendingPhone(e164);
           setPhoneRoute("twilio");
           if (smsRes?.via === 'email') {
-            setOtpNote(`📧 SMS failed — OTP sent to your email (${smsRes.email || email || 'address on file'}) instead.`);
+            setOtpNote(`SMS failed — OTP sent to your email (${smsRes.email || email || 'address on file'}) instead.`);
           } else {
             setOtpNote("");
           }
@@ -708,24 +706,24 @@ export default function Login({ onLogin, initialHint, onHome }) {
             {/* Trust stats strip */}
             <div className="flex flex-wrap gap-x-6 gap-y-2 mb-6">
               {[
-                { icon: "✅", val: "100%",  label: "Verified Pros" },
-                { icon: "📍", val: MATCH_RADIUS.stat, label: "Smart Matching" },
-                { icon: "🛰️", val: "GPS",   label: "Live Tracking" },
-                { icon: "🎉", val: "Free",  label: "To Join" },
+                { icon: "verified", val: "100%",  label: "Verified Pros" },
+                { icon: "location", val: MATCH_RADIUS.stat, label: "Smart Matching" },
+                { icon: "navigate", val: "GPS",   label: "Live Tracking" },
+                { icon: "rewards", val: "Free",  label: "To Join" },
               ].map(s => (
                 <div key={s.label} className="flex items-center gap-1.5">
-                  <span className="text-base">{s.icon}</span>
+                  <Icon name={s.icon} size={16} className="text-orange-300" />
                   <span className="text-white font-black text-sm">{s.val}</span>
                   <span className="text-xs font-medium" style={{ color: "rgba(255,255,255,0.55)" }}>{s.label}</span>
                 </div>
               ))}
             </div>
             <div className="flex flex-wrap gap-2 mb-6">
-              {["✂️ Grooming","🐕‍🦺 Training","🏥 Vet Care","🦮 Dog Walking","🏠 Boarding"].map(s => (
-                <span key={s} className="text-xs font-semibold text-white bg-white/15 border border-white/20 px-3 py-1.5 rounded-full backdrop-blur-sm">{s}</span>
+              {[["grooming","Grooming"],["training","Training"],["vet","Vet Care"],["walking","Dog Walking"],["boarding","Boarding"]].map(([ic, s]) => (
+                <span key={s} className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-white/15 border border-white/20 px-3 py-1.5 rounded-full backdrop-blur-sm"><Icon name={ic} size={14} />{s}</span>
               ))}
             </div>
-            <h2 className="text-white text-4xl font-extrabold leading-tight">Premium pet care,<br />at your doorstep 🐾</h2>
+            <h2 className="text-white text-4xl font-extrabold leading-tight">Premium pet care,<br />at your doorstep.</h2>
             <p className="text-white/60 text-sm mt-3">Built for pet parents across India & USA</p>
           </div>
         </div>
@@ -762,7 +760,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
 
               <button onClick={() => { setMode("signin"); setStep("phone"); setErr(""); }}
                 className="w-full flex items-center gap-4 p-5 rounded-2xl border-2 border-gray-100 bg-gray-50 hover:border-orange-300 hover:bg-orange-50 transition-all group text-left">
-                <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center text-2xl shrink-0 shadow-sm group-hover:scale-105 transition-transform">🔑</div>
+                <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm group-hover:scale-105 transition-transform"><Icon name="signIn" size={22} /></div>
                 <div className="flex-1">
                   <div className="font-bold text-gray-900 text-base">Sign In</div>
                   <div className="text-xs text-gray-500 mt-0.5">Already have an account? Sign in with OTP</div>
@@ -810,16 +808,13 @@ export default function Login({ onLogin, initialHint, onHome }) {
               {mode === "signup" && selRole ? (
                 <div>
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shadow-sm"
-                      style={{background: selRole.bg, border: `2px solid ${selRole.border}`}}>
-                      {selRole.icon}
-                    </div>
+                    <IconTile name={selRole.icon} tone={selRole.tone} />
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-gray-900">{selRole.label}</span>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                        <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                           selRole.instant ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-amber-50 border-amber-200 text-amber-700"
-                        }`}>{selRole.instant ? "✅ Instant" : "⏳ 24–48h review"}</span>
+                        }`}><Icon name={selRole.instant ? "success" : "pending"} size={11} strokeWidth={2.5} />{selRole.instant ? "Instant" : "24–48h review"}</span>
                       </div>
                       <p className="text-xs text-gray-500">{selRole.tagline}</p>
                     </div>
@@ -829,7 +824,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
                 </div>
               ) : (
                 <div>
-                  <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">Welcome back 👋</h1>
+                  <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">Welcome back</h1>
                   <p className="text-gray-500 text-sm mt-1">Sign in with your phone or email.</p>
                 </div>
               )}
@@ -839,12 +834,12 @@ export default function Login({ onLogin, initialHint, onHome }) {
                 <button type="button"
                   onClick={() => { setLoginMethod("phone"); setErr(""); }}
                   className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all ${loginMethod === "phone" ? "bg-white text-orange-600 shadow-sm border border-orange-200" : "text-gray-400 hover:text-gray-600"}`}>
-                  📱 Phone SMS
+                  <Icon name="mobile" size={16} /> Phone SMS
                 </button>
                 <button type="button"
                   onClick={() => { setLoginMethod("email"); setErr(""); }}
                   className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all ${loginMethod === "email" ? "bg-white text-orange-600 shadow-sm border border-orange-200" : "text-gray-400 hover:text-gray-600"}`}>
-                  📧 Email OTP
+                  <Icon name="mail" size={16} /> Email OTP
                 </button>
               </div>
 
@@ -873,7 +868,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
                       className="w-full h-12 border-2 border-gray-200 rounded-2xl px-4 text-base font-medium focus:outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-50 bg-white placeholder-gray-300 transition-all" />
                     {emailSuggestion && (
                       <div className="flex items-center gap-2 mt-1.5 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                        <span className="text-amber-500 text-sm shrink-0">💡</span>
+                        <span className="text-amber-500 text-sm shrink-0"><Glyph e="💡" /></span>
                         <span className="text-xs text-amber-800 flex-1">Did you mean <strong>{emailSuggestion}</strong>?</span>
                         <button type="button" onClick={() => { setEmail(emailSuggestion); setEmailSuggestion(""); }}
                           className="text-xs font-bold text-amber-700 hover:text-amber-900 underline shrink-0">Use this</button>
@@ -894,17 +889,17 @@ export default function Login({ onLogin, initialHint, onHome }) {
                     className="w-full h-14 border-2 border-gray-200 rounded-2xl px-4 text-base font-semibold focus:outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-50 bg-white placeholder-gray-300 transition-all" />
                   {emailSuggestion && (
                     <div className="flex items-center gap-2 mt-1.5 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                      <span className="text-amber-500 text-sm shrink-0">💡</span>
+                      <span className="text-amber-500 text-sm shrink-0"><Glyph e="💡" /></span>
                       <span className="text-xs text-amber-800 flex-1">Did you mean <strong>{emailSuggestion}</strong>?</span>
                       <button type="button" onClick={() => { setEmail(emailSuggestion); setEmailSuggestion(""); }}
                         className="text-xs font-bold text-amber-700 hover:text-amber-900 underline shrink-0">Use this</button>
                     </div>
                   )}
-                  <p className="text-xs text-gray-400 mt-2">📧 A 6-digit OTP will be sent to this email address.</p>
+                  <p className="text-xs text-gray-400 mt-2"><Glyph e="📧" /> A 6-digit OTP will be sent to this email address.</p>
                 </div>
               )}
 
-              {err && <div className="flex items-center gap-2 text-red-500 text-sm font-semibold bg-red-50 border border-red-100 rounded-xl px-4 py-3"><span>⚠️</span>{err}</div>}
+              {err && <div className="flex items-center gap-2 text-red-500 text-sm font-semibold bg-red-50 border border-red-100 rounded-xl px-4 py-3"><span><Glyph e="⚠️" /></span>{err}</div>}
 
               <button onClick={sendOtp}
                 disabled={loading || (loginMethod === "phone" && fbReady === null)}
@@ -955,7 +950,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
                 ))}
               </div>
 
-              {err && <div className="flex items-center gap-2 text-red-500 text-sm font-semibold bg-red-50 border border-red-100 rounded-xl px-4 py-3"><span>⚠️</span>{err}</div>}
+              {err && <div className="flex items-center gap-2 text-red-500 text-sm font-semibold bg-red-50 border border-red-100 rounded-xl px-4 py-3"><span><Glyph e="⚠️" /></span>{err}</div>}
 
               <button onClick={() => verifyOtp()} disabled={loading}
                 className="w-full h-14 bg-orange-500 hover:bg-orange-600 active:scale-[0.98] disabled:opacity-60 text-white font-bold text-base rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2">
@@ -991,7 +986,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
           {step === "profile" && role === "customer" && (
             <div className="space-y-5">
               <div>
-                <div className="w-12 h-12 bg-orange-50 border-2 border-orange-200 rounded-xl flex items-center justify-center text-2xl mb-3">🐾</div>
+                <div className="w-12 h-12 bg-orange-50 border-2 border-orange-200 rounded-xl flex items-center justify-center text-2xl mb-3"><Glyph e="🐾" /></div>
                 <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">You & your pet</h1>
                 <p className="text-gray-500 text-sm mt-1">Quick setup — you can always edit later.</p>
               </div>
@@ -1017,7 +1012,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
                   <input type="text" autoComplete="off" placeholder="e.g. PCR-A1B2C3-D4E5F6 or Dr. Sharma's Clinic"
                     value={cust.referralInput} onChange={e => setCust(f => ({...f, referralInput: e.target.value}))}
                     className={inp} />
-                  <p className="text-xs text-gray-400 mt-1">🎁 Got a referral code from a friend, or recommended by a vet / pet shop? Enter it here.</p>
+                  <p className="text-xs text-gray-400 mt-1"><Glyph e="🎁" /> Got a referral code from a friend, or recommended by a vet / pet shop? Enter it here.</p>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Service Address <span className="text-red-400">*</span></label>
@@ -1030,13 +1025,13 @@ export default function Login({ onLogin, initialHint, onHome }) {
                     placeholder={isIndia ? "e.g. 12 MG Road, Koramangala, Bengaluru" : "e.g. 123 Main St, San Francisco, CA"}
                     countryCode={cc === "91" ? "in" : "us"}
                   />
-                  <p className="text-xs text-gray-400 mt-1">📍 Where should professionals come to serve your pet?</p>
+                  <p className="text-xs text-gray-400 mt-1"><Glyph e="📍" /> Where should professionals come to serve your pet?</p>
                 </div>
               </div>
 
               {/* Pet info */}
               <div className="bg-orange-50 border border-orange-200 rounded-2xl p-4 space-y-3">
-                <p className="text-xs font-bold text-orange-600 uppercase tracking-wider">🐾 Your Pet</p>
+                <p className="text-xs font-bold text-orange-600 uppercase tracking-wider"><Glyph e="🐾" /> Your Pet</p>
                 <input type="text" placeholder="Pet's name * (e.g. Bruno)"
                   value={cust.petName} onChange={e => setCust(f => ({...f, petName: e.target.value}))}
                   className="w-full h-11 border-2 border-orange-200 rounded-xl px-4 text-base font-semibold focus:outline-none focus:border-orange-400 bg-white placeholder-gray-400 transition-all" />
@@ -1062,11 +1057,11 @@ export default function Login({ onLogin, initialHint, onHome }) {
 
               {/* Identity verification removed — pet owners (customers) are not required to submit KYC. */}
 
-              {err &&<div className="flex items-center gap-2 text-red-500 text-sm font-semibold bg-red-50 border border-red-100 rounded-xl px-4 py-3"><span>⚠️</span>{err}</div>}
+              {err &&<div className="flex items-center gap-2 text-red-500 text-sm font-semibold bg-red-50 border border-red-100 rounded-xl px-4 py-3"><span><Glyph e="⚠️" /></span>{err}</div>}
 
               <button onClick={submit} disabled={loading}
                 className="w-full h-14 bg-orange-500 hover:bg-orange-600 active:scale-[0.98] disabled:opacity-60 text-white font-bold text-base rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2">
-                {loading ? <><span className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin"/>Creating account…</> : "Enter PETclub 🐾"}
+                {loading ? <><span className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin"/>Creating account…</> : "Enter PETclub"}
               </button>
               <button onClick={() => { setStep("otp"); setErr(""); }} className="w-full text-xs text-gray-400 hover:text-gray-600 py-1.5 text-center transition-colors">← Back</button>
             </div>
@@ -1080,7 +1075,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
               <div>
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-3 shadow-sm"
                   style={{background: selRole.bg, border: `2px solid ${selRole.border}`}}>
-                  {selRole.icon}
+                  <Icon name={selRole.icon} size={22} />
                 </div>
                 <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">{selRole.label} Profile</h1>
                 <p className="text-gray-500 text-sm mt-1">Government ID + professional certification required. Review takes 24–48 hours.</p>
@@ -1098,7 +1093,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
 
               {/* 24h notice */}
               <div className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex items-start gap-2.5">
-                <span className="text-lg shrink-0 mt-0.5">⏳</span>
+                <span className="text-lg shrink-0 mt-0.5"><Glyph e="⏳" /></span>
                 <p className="text-xs text-amber-800 leading-relaxed font-medium">
                   After submitting, you'll get a <strong>confirmation email within 24–48 hours</strong> once admin reviews your ID and approves your account.
                 </p>
@@ -1125,14 +1120,14 @@ export default function Login({ onLogin, initialHint, onHome }) {
                     placeholder={isIndia ? "Full address (house/flat, area, city)" : "Full street address"}
                     countryCode={cc === "91" ? "in" : "us"}
                   />
-                  <p className="text-xs text-gray-400 mt-1">📍 Your base location shown to customers when searching</p>
+                  <p className="text-xs text-gray-400 mt-1"><Glyph e="📍" /> Your base location shown to customers when searching</p>
                 </div>
               </div>
 
               {/* ── Government ID ── */}
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
                 <div className="flex items-center gap-2">
-                  <span>🪪</span>
+                  <span><Glyph e="🪪" /></span>
                   <p className="text-xs font-bold text-slate-700 uppercase tracking-wider">Government ID</p>
                   <span className="text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-full">Required</span>
                 </div>
@@ -1190,7 +1185,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
               {/* ── Professional Certification ── */}
               <div className="rounded-2xl p-4 space-y-3" style={{background: selRole.bg, border: `2px solid ${selRole.border}`}}>
                 <div className="flex items-center gap-2">
-                  <span className="text-base">{selRole.icon}</span>
+                  <Icon name={selRole.icon} size={18} />
                   <p className="text-xs font-bold uppercase tracking-wider" style={{color: selRole.textColor}}>
                     Professional Certification
                   </p>
@@ -1219,11 +1214,11 @@ export default function Login({ onLogin, initialHint, onHome }) {
                   hint="Certificate / Degree / License · JPG / PNG / PDF"
                   accept="image/*,.pdf"
                 />
-                <p className="text-xs" style={{color: selRole.textColor, opacity: 0.7}}>🔒 Verified by our team. Displayed as a badge on your profile once approved.</p>
+                <p className="text-xs" style={{color: selRole.textColor, opacity: 0.7}}><Glyph e="🔒" /> Verified by our team. Displayed as a badge on your profile once approved.</p>
               </div>
 
               <p className="text-xs text-slate-400 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
-                🔒 All documents are encrypted and visible only to PETclub admins for verification. Never shared publicly.
+                <Glyph e="🔒" /> All documents are encrypted and visible only to PETclub admins for verification. Never shared publicly.
               </p>
 
               {/* ── Partner Network Agreement ── */}
@@ -1234,7 +1229,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
                   onClick={() => setShowAgreement(a => !a)}
                   className="w-full flex items-center justify-between px-4 py-3.5 text-left">
                   <div className="flex items-center gap-2">
-                    <span className="text-lg">📋</span>
+                    <span className="text-lg"><Glyph e="📋" /></span>
                     <div>
                       <div className="font-bold text-orange-800 text-sm">PETclub Partner Network Agreement</div>
                       <div className="text-[11px] text-orange-600">Read before submitting — acceptance required</div>
@@ -1274,9 +1269,9 @@ export default function Login({ onLogin, initialHint, onHome }) {
                     <div>
                       <p className="text-xs font-extrabold text-orange-700 uppercase tracking-wider mb-1.5">3. Performance Incentives</p>
                       <div className="space-y-1 text-xs text-orange-800">
-                        <p>• <strong>🏆 Elite Award</strong> — Top groomer/trainer monthly: ₹1,500 cash bonus + Gold badge on profile for 30 days</p>
-                        <p>• <strong>🔄 Subscription Conversion</strong> — ₹250 for every client on a recurring care package</p>
-                        <p>• <strong>✅ Reliability Bonus</strong> — ₹750/month for 80+ jobs with zero last-minute cancellations</p>
+                        <p>• <strong><Glyph e="🏆" /> Elite Award</strong> — Top groomer/trainer monthly: ₹1,500 cash bonus + Gold badge on profile for 30 days</p>
+                        <p>• <strong><Glyph e="🔄" /> Subscription Conversion</strong> — ₹250 for every client on a recurring care package</p>
+                        <p>• <strong><Glyph e="✅" /> Reliability Bonus</strong> — ₹750/month for 80+ jobs with zero last-minute cancellations</p>
                       </div>
                     </div>
 
@@ -1308,7 +1303,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
                 </label>
               </div>
 
-              {err && <div className="flex items-center gap-2 text-red-500 text-sm font-semibold bg-red-50 border border-red-100 rounded-xl px-4 py-3"><span>⚠️</span>{err}</div>}
+              {err && <div className="flex items-center gap-2 text-red-500 text-sm font-semibold bg-red-50 border border-red-100 rounded-xl px-4 py-3"><span><Glyph e="⚠️" /></span>{err}</div>}
 
               <button onClick={submit} disabled={loading || !partnerAgreed}
                 className="w-full h-14 text-white font-bold text-base rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-60"
@@ -1316,7 +1311,7 @@ export default function Login({ onLogin, initialHint, onHome }) {
                 {loading ? <><span className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin"/>Submitting…</> : "Submit Application →"}
               </button>
               {!partnerAgreed && (
-                <p className="text-center text-xs text-orange-600 -mt-2">☝️ Please read and accept the Partner Agreement above to continue</p>
+                <p className="text-center text-xs text-orange-600 -mt-2"><Glyph e="☝️" /> Please read and accept the Partner Agreement above to continue</p>
               )}
               <button onClick={() => { setStep("otp"); setErr(""); }} className="w-full text-xs text-gray-400 hover:text-gray-600 py-1.5 text-center transition-colors">← Back</button>
             </div>

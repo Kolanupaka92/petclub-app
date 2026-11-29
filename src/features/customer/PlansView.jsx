@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { api } from "../../api.js";
 import { fmtDate } from "../../data/mockData.js";
 import { Spinner, SkeletonCard, Bdg, Modal } from "./ui.jsx";
+import { Glyph } from "../../components/Icon.jsx";
 
 // Icon + accent per plan service_type (grooming | walking | boarding | membership)
 const PLAN_META = {
@@ -44,7 +45,7 @@ export default function PlansView({ isUSD, currencySymbol, numLocale, showToast 
     setSubscribing(plan.id);
     try {
       await api.subscribe(plan.id);
-      showToast(`✅ Subscribed to ${plan.name}!`);
+      showToast(`Subscribed to ${plan.name}!`);
       load();
     } catch (e) { showToast(e.message || "Could not subscribe", "error"); }
     setSubscribing(null);
@@ -63,14 +64,14 @@ export default function PlansView({ isUSD, currencySymbol, numLocale, showToast 
 
   return (
     <div className="p-4 animate-fade-in">
-      <h1 className="text-xl font-black text-gray-900 mb-1">Care Plans 💎</h1>
+      <h1 className="text-xl font-black text-gray-900 mb-1">Care Plans <Glyph e="💎" /></h1>
       <p className="text-sm text-gray-400 mb-4">Save on the care your pet gets every month.</p>
 
       {plans === null && <div className="space-y-3"><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>}
 
       {loadErr && (
         <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
-          <div className="text-4xl mb-2">📡</div>
+          <div className="text-4xl mb-2"><Glyph e="📡" /></div>
           <p className="font-bold text-gray-500 mb-3">Couldn't load plans</p>
           <button onClick={load} className="text-xs font-bold text-orange-600 border border-orange-200 bg-orange-50 rounded-xl px-5 py-2 hover:bg-orange-100 transition">↻ Retry</button>
         </div>
@@ -85,7 +86,7 @@ export default function PlansView({ isUSD, currencySymbol, numLocale, showToast 
             <div key={plan.id} className={`bg-white rounded-2xl border border-gray-100 shadow-card overflow-hidden border-l-4 ${meta.accent}`}>
               <div className="p-4">
                 <div className="flex items-start gap-3">
-                  <div className={`w-11 h-11 ${meta.bg} rounded-xl flex items-center justify-center text-xl shrink-0`}>{meta.icon}</div>
+                  <div className={`w-11 h-11 ${meta.bg} rounded-xl flex items-center justify-center text-xl shrink-0`}><Glyph e={meta.icon} /></div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <div className="font-extrabold text-gray-900 leading-tight">{plan.name}</div>
@@ -115,7 +116,7 @@ export default function PlansView({ isUSD, currencySymbol, numLocale, showToast 
                 {sub ? (
                   <div className="mt-3 space-y-2">
                     <div className="flex items-center justify-between bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
-                      <span className="text-xs font-bold text-emerald-700">✅ Active{canceled ? " (canceled)" : ""}</span>
+                      <span className="text-xs font-bold text-emerald-700"><Glyph e="✅" /> Active{canceled ? " (canceled)" : ""}</span>
                       {sub.current_period_end && (
                         <span className="text-[10px] text-emerald-600">{canceled ? "Benefits until" : "Renews"} {fmtDate(sub.current_period_end)}</span>
                       )}

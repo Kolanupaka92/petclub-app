@@ -6,7 +6,7 @@
 const WA_NUMBER = '16097215754';
 
 const MESSAGES = {
-  customer:     'Hi PETclub! I need help with my booking. 🐾',
+  customer:     'Hi PETclub! I need help with my booking.',
   professional: "Hi PETclub! I'm a verified professional and need support.",
   default:      'Hi PETclub! I need some help.',
 };

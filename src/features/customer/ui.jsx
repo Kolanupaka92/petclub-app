@@ -1,5 +1,6 @@
 // Author: Sai Kolanupaka
 import { useEffect } from "react";
+import * as ui from "../../shared/styles.js";
 
 export const Spinner = ({ sm }) => <div className={`border-2 border-orange-400 border-t-transparent rounded-full animate-spin ${sm ? "w-4 h-4" : "w-8 h-8"}`} />;
 
@@ -14,39 +15,23 @@ export const SkeletonCard = () => (
 
 export const Bdg = ({ text, cls }) => <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${cls}`}>{text}</span>;
 
-export function Modal({ title, onClose, children }) {
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  }, []);
-  return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
-      <div className="bg-white w-full sm:max-w-md sm:rounded-3xl rounded-t-3xl shadow-2xl max-h-[90dvh] flex flex-col" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
-          <h3 className="font-extrabold text-gray-900">{title}</h3>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 text-lg transition-colors">✕</button>
-        </div>
-        <div className="modal-scroll flex-1 p-5">{children}</div>
-      </div>
-    </div>
-  );
-}
+// One sheet/dialog for the whole app.
+export { Modal } from "../../shared/ui.jsx";
 
 export function Fld({ label, children }) {
-  return <div className="mb-3.5"><label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">{label}</label>{children}</div>;
+  return <div className="mb-3.5"><label className={ui.label}>{label}</label>{children}</div>;
 }
 
 export function Inp(props) {
-  return <input className="w-full border border-gray-200 rounded-xl px-3.5 py-3 text-base focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100 transition-all touch-manipulation" {...props} />;
+  return <input className={ui.field} {...props} />;
 }
 
 export function Sel({ opts, ...props }) {
-  return <select className="w-full border border-gray-200 rounded-xl px-3.5 py-3 text-base focus:outline-none focus:border-orange-400 bg-white touch-manipulation" {...props}>{opts.map(o => <option key={o}>{o}</option>)}</select>;
+  return <select className={ui.field} {...props}>{opts.map(o => <option key={o}>{o}</option>)}</select>;
 }
 
 export function Txta(props) {
-  return <textarea className="w-full border border-gray-200 rounded-xl px-3.5 py-3 text-base focus:outline-none focus:border-orange-400 resize-none touch-manipulation" rows={3} {...props} />;
+  return <textarea className={`${ui.field} resize-none`} rows={3} {...props} />;
 }
 
 export function Stars({ n }) {

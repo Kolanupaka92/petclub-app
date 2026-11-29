@@ -20,9 +20,9 @@ export const sColor = s => ({
 })[s] || "bg-gray-50 text-gray-600 border-gray-200";
 
 export const aStatusLabel = s => ({
-  confirmed: "✅ Confirmed", on_the_way: "🚗 On My Way", in_progress: "🔧 In Progress",
-  searching: "🔍 Searching", completed: "✅ Completed", cancelled: "❌ Cancelled",
-  no_pros_available: "⚠️ No Pros", offered: "📤 Offered",
+  confirmed: "Confirmed", on_the_way: "On My Way", in_progress: "In Progress",
+  searching: "Searching", completed: "Completed", cancelled: "Cancelled",
+  no_pros_available: "No Pros", offered: "Offered",
 })[s] || s?.replace(/_/g, ' ');
 
 // Friendly label for a user's account role — used wherever u.role is rendered

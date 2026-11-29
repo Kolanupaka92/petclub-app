@@ -4,6 +4,7 @@ import { api } from "../../api.js";
 import { fmtDate, fmtTime, rIcon, rColor, sColor, aStatusLabel, roleLabel } from "../../shared/proData.js";
 import { Bdg, Modal, Inp, Sel, Txta, Spinner, EmptyState, StatCard, PawLogo } from "../../shared/ui.jsx";
 import { dialog } from "../../components/Dialog.jsx";
+import { Glyph } from "../../components/Icon.jsx";
 
 /* ══════════════════════════════════════════════
    ADMIN DASHBOARD
@@ -96,7 +97,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
         ? { ...b, assignment_status: "offered", professional_id: professionalId }
         : b
       ));
-      showToast(`✅ Assigned to ${proName} — notification sent!`, "success");
+      showToast(`Assigned to ${proName} — notification sent!`, "success");
       setAssignModal(null);
     } catch (e) {
       showToast(e.message || "Assignment failed", "error");
@@ -178,8 +179,8 @@ export const AdminDashboard = ({ session, onLogout }) => {
     try {
       await api.verifyProfessional(id, "approve");
       setPending(l => l.filter(p => p.id !== id));
-      showToast("✅ Professional approved and notified!");
-    } catch (e) { showToast("❌ " + e.message, "error"); }
+      showToast("Professional approved and notified!");
+    } catch (e) { showToast(e.message, "error"); }
   };
   const reject = async id => {
     try {
@@ -187,7 +188,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
       setPending(l => l.filter(p => p.id !== id));
       setRejectModal(null); setRejectReason("");
       showToast("Application rejected and applicant notified.");
-    } catch (e) { showToast("❌ " + e.message, "error"); }
+    } catch (e) { showToast(e.message, "error"); }
   };
   // Suspend routes through confirm modal for active→suspended; restore is instant
   const suspend = userId => {
@@ -200,9 +201,9 @@ export const AdminDashboard = ({ session, onLogout }) => {
           setUsers(l => l.map(u => u.id === userId
             ? { ...u, is_active: res.is_active, suspended_at: res.suspended_at ?? u.suspended_at }
             : u));
-          showToast("✅ User restored.");
+          showToast("User restored.");
         })
-        .catch(() => showToast("❌ Failed to restore user.", "error"));
+        .catch(() => showToast("Failed to restore user.", "error"));
     }
   };
 
@@ -223,30 +224,30 @@ export const AdminDashboard = ({ session, onLogout }) => {
         setUsers(l => l.map(u => u.id === userId
           ? { ...u, is_active: res.is_active, suspended_at: res.suspended_at ?? u.suspended_at }
           : u));
-        showToast("⚠️ User suspended — will be deleted in 24 hrs.");
+        showToast("User suspended — will be deleted in 24 hrs.");
       } else if (action === "delete") {
         await api.deleteUser(userId);
         setUsers(l => l.filter(u => u.id !== userId));
-        showToast("🗑️ User permanently deleted.");
+        showToast("User permanently deleted.");
       } else if (action === "bulk_suspend") {
         const ids = [...userIds];
         await Promise.allSettled(ids.map(id => api.suspendUser(id)));
         setUsers(l => l.map(u => userIds.has(u.id)
           ? { ...u, is_active: false, suspended_at: new Date().toISOString() } : u));
         setSelectedUsers(new Set());
-        showToast(`⚠️ ${ids.length} user${ids.length !== 1 ? "s" : ""} suspended.`);
+        showToast(`${ids.length} user${ids.length !== 1 ? "s" : ""} suspended.`);
       } else if (action === "bulk_delete") {
         const ids = [...userIds];
         const results = await Promise.allSettled(ids.map(id => api.deleteUser(id)));
         const deleted  = ids.filter((_, i) => results[i].status === "fulfilled");
         setUsers(l => l.filter(u => !deleted.includes(u.id)));
         setSelectedUsers(new Set());
-        showToast(`🗑️ ${deleted.length} user${deleted.length !== 1 ? "s" : ""} deleted.`);
+        showToast(`${deleted.length} user${deleted.length !== 1 ? "s" : ""} deleted.`);
       } else if (action === "purge_all_suspended") {
         await handlePurgeAllSuspended();
         return; // handlePurgeAllSuspended closes modal + shows toast itself
       }
-    } catch (e) { showToast("❌ " + (e.message || "Action failed."), "error"); }
+    } catch (e) { showToast((e.message || "Action failed."), "error"); }
     setConfirmLoading(false);
     setConfirmModal(null);
   };
@@ -257,9 +258,9 @@ export const AdminDashboard = ({ session, onLogout }) => {
       const res = await api.purgeAllSuspended();
       setUsers(u => u.filter(x => x.is_active || x.role === 'admin'));
       setConfirmModal(null);
-      showToast(`🗑️ Deleted ${res.deleted} suspended account${res.deleted !== 1 ? 's' : ''}.`);
+      showToast(`Deleted ${res.deleted} suspended account${res.deleted !== 1 ? 's' : ''}.`);
     } catch (e) {
-      showToast("❌ " + e.message, "error");
+      showToast(e.message, "error");
       setConfirmModal(null);
     }
   };
@@ -272,7 +273,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
   const handleBulkDelete = () => {
     if (!selectedUsers.size) return;
     const hasActive = [...selectedUsers].some(id => users.find(u => u.id === id)?.is_active);
-    if (hasActive) { showToast("⚠️ Bulk delete only works on already-suspended users. Suspend them first.", "error"); return; }
+    if (hasActive) { showToast("Bulk delete only works on already-suspended users. Suspend them first.", "error"); return; }
     setConfirmModal({ action: "bulk_delete", userIds: new Set(selectedUsers), count: selectedUsers.size });
   };
 
@@ -292,8 +293,8 @@ export const AdminDashboard = ({ session, onLogout }) => {
         ? { ...u, name: editUserForm.name ?? u.name, email: editUserForm.email ?? u.email }
         : u));
       setEditUserModal(null); setEditUserForm({});
-      showToast("✅ User profile updated.");
-    } catch (e) { showToast("❌ " + e.message, "error"); }
+      showToast("User profile updated.");
+    } catch (e) { showToast(e.message, "error"); }
     setEditUserSaving(false);
   };
 
@@ -302,14 +303,14 @@ export const AdminDashboard = ({ session, onLogout }) => {
     if (!suspendedAt) return null;
     const deletesAt = new Date(new Date(suspendedAt).getTime() + 24 * 60 * 60 * 1000);
     const msLeft = deletesAt - now;
-    if (msLeft <= 0) return "🗑️ Deletes imminently";
+    if (msLeft <= 0) return "Deletes imminently";
     const h   = Math.floor(msLeft / 3_600_000);
     const m   = Math.floor((msLeft % 3_600_000) / 60_000);
     const at  = deletesAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const day = deletesAt.toDateString() !== new Date().toDateString()
       ? ` ${deletesAt.toLocaleDateString([], { month:"short", day:"numeric" })}` : "";
-    if (h >= 1) return `🗑️ Deletes in ${h}h ${m}m (at ${at}${day})`;
-    return `🗑️ Deletes in ${m}m (at ${at})`;
+    if (h >= 1) return `Deletes in ${h}h ${m}m (at ${at}${day})`;
+    return `Deletes in ${m}m (at ${at})`;
   };
 
   const filteredUsers = users.filter(u =>
@@ -369,20 +370,20 @@ export const AdminDashboard = ({ session, onLogout }) => {
           {NAV.map(n => (
             <button key={n.id} onClick={() => setView(n.id)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${view === n.id ? "bg-orange-500 text-white shadow-sm" : "text-gray-400 hover:bg-white/5 hover:text-white"}`}>
-              <span className="text-base">{n.icon}</span>
+              <span className="text-base"><Glyph e={n.icon} /></span>
               <span className="flex-1 text-left">{n.label}</span>
-              {n.badge > 0 && <span className="bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">{n.badge}</span>}
+              {n.badge > 0 && <span className="bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center"><Glyph e={n.badge} /></span>}
             </button>
           ))}
         </nav>
         <div className="p-4 border-t border-white/5">
           <div className="bg-white/5 rounded-xl p-3 text-center mb-3">
-            <div className="text-2xl mb-1">🛡️</div>
+            <div className="text-2xl mb-1"><Glyph e="🛡️" /></div>
             <div className="text-sm font-bold text-white">{session.name || "Admin"}</div>
             <div className="text-xs text-gray-400">Super Admin</div>
           </div>
           <button onClick={onLogout} className="w-full text-xs text-gray-500 hover:text-red-400 flex items-center justify-center gap-2 py-2 rounded-xl hover:bg-white/5 transition">
-            🚪 Sign Out
+            <Glyph e="🚪" /> Sign Out
           </button>
           <div className="text-center mt-1">
             <span className="text-[10px] text-gray-700 font-mono tracking-wider">v{__APP_VERSION__}</span>
@@ -402,12 +403,12 @@ export const AdminDashboard = ({ session, onLogout }) => {
           {NAV.map(n => (
             <button key={n.id} onClick={() => { setView(n.id); setMobileMenuOpen(false); }}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${view === n.id ? "bg-orange-500 text-white" : "text-gray-400 hover:bg-white/5 hover:text-white"}`}>
-              <span>{n.icon}</span><span>{n.label}</span>
-              {n.badge > 0 && <span className="ml-auto bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">{n.badge}</span>}
+              <span><Glyph e={n.icon} /></span><span>{n.label}</span>
+              {n.badge > 0 && <span className="ml-auto bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center"><Glyph e={n.badge} /></span>}
             </button>
           ))}
           <button onClick={onLogout} className="w-full text-xs text-gray-500 hover:text-red-400 flex items-center gap-2 px-4 py-3 rounded-xl hover:bg-white/5 transition">
-            🚪 Sign Out
+            <Glyph e="🚪" /> Sign Out
           </button>
         </div>
       )}
@@ -460,7 +461,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       {completedAll.length} completed · {revINR.count} INR · {revUSD.count} USD
                     </div>
                   </div>
-                  <div className="text-5xl opacity-30">💰</div>
+                  <div className="text-5xl opacity-30"><Glyph e="💰" /></div>
                 </div>
 
                 {/* India (INR) */}
@@ -530,12 +531,12 @@ export const AdminDashboard = ({ session, onLogout }) => {
                     </div>
                     <div className="space-y-2">
                       {[
-                        { label:"🐕 Pet Owners", count:customers,  color:"bg-blue-400",   pct:Math.round(customers/total*100) },
-                        { label:"✂️ Groomers",   count:groomers,   color:"bg-violet-400", pct:Math.round(groomers/total*100) },
-                        { label:"🐕‍🦺 Trainers",   count:trainers,   color:"bg-indigo-400", pct:Math.round(trainers/total*100) },
-                        { label:"🏥 Vets",        count:vets,       color:"bg-emerald-400",pct:Math.round(vets/total*100) },
-                        { label:"🦮 Walkers",     count:walkers,    color:"bg-green-400",  pct:Math.round(walkers/total*100) },
-                        { label:"🏠 Boarders",    count:boarders,   color:"bg-amber-400",  pct:Math.round(boarders/total*100) },
+                        { label:"Pet Owners", count:customers,  color:"bg-blue-400",   pct:Math.round(customers/total*100) },
+                        { label:"Groomers",   count:groomers,   color:"bg-violet-400", pct:Math.round(groomers/total*100) },
+                        { label:"Trainers",   count:trainers,   color:"bg-indigo-400", pct:Math.round(trainers/total*100) },
+                        { label:"Vets",        count:vets,       color:"bg-emerald-400",pct:Math.round(vets/total*100) },
+                        { label:"Walkers",     count:walkers,    color:"bg-green-400",  pct:Math.round(walkers/total*100) },
+                        { label:"Boarders",    count:boarders,   color:"bg-amber-400",  pct:Math.round(boarders/total*100) },
                       ].map(row => (
                         <div key={row.label} className="flex items-center gap-3">
                           <span className="text-xs font-medium text-gray-600 w-28 shrink-0">{row.label}</span>
@@ -554,7 +555,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
               {pending.length > 0 && (
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3 mb-4 shadow-sm">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-xl shrink-0">⚠️</div>
+                    <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-xl shrink-0"><Glyph e="⚠️" /></div>
                     <div>
                       <div className="font-bold text-amber-800 text-sm">{pending.length} professional{pending.length !== 1 ? "s" : ""} await review</div>
                       <div className="text-xs text-amber-700">Approve or reject their applications</div>
@@ -578,7 +579,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                   return (
                     <div key={i} className="flex items-center gap-3 px-5 py-3 border-b border-gray-50 last:border-0">
                       <div className="w-9 h-9 bg-orange-50 rounded-xl flex items-center justify-center text-base shrink-0">
-                        {({ Groomer:"✂️", Trainer:"🐕‍🦺", Vet:"🏥", Walker:"🦮", Boarding:"🏠" })[b.service_type] || "🐕"}
+                        <Glyph e={({ Groomer:"✂️", Trainer:"🐕‍🦺", Vet:"🏥", Walker:"🦮", Boarding:"🏠" })[b.service_type] || "🐕"} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-semibold text-gray-800 truncate">{b.service_name || b.service_type || "Service"}</div>
@@ -600,7 +601,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                   const proRole = u.professional_profiles?.[0]?.sub_role;
                   return (
                     <div key={u.id} className="flex items-center gap-3 px-5 py-3 border-b border-gray-50 last:border-0">
-                      <div className="w-9 h-9 bg-gray-100 rounded-xl flex items-center justify-center text-base shrink-0">{rIcon(proRole || u.role)}</div>
+                      <div className="w-9 h-9 bg-gray-100 rounded-xl flex items-center justify-center text-base shrink-0"><Glyph e={rIcon(proRole || u.role)} /></div>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-semibold text-gray-800 truncate">{u.name || "—"}</div>
                         <div className="text-xs text-gray-400 capitalize">{proRole || roleLabel(u.role)} · {u.phone}</div>
@@ -614,7 +615,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
               {/* ── Platform Status — driven from /health API ── */}
               <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 mb-4">
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="font-bold text-gray-700 text-sm">⚙️ Platform Status</h2>
+                  <h2 className="font-bold text-gray-700 text-sm"><Glyph e="⚙️" /> Platform Status</h2>
                   <div className="flex items-center gap-2">
                     {healthLastAt && (
                       <span className="text-[10px] text-gray-400">
@@ -625,7 +626,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       onClick={refreshHealth}
                       disabled={healthRefreshing}
                       className="text-[11px] font-semibold text-orange-500 border border-orange-200 bg-orange-50 px-2.5 py-1 rounded-lg hover:bg-orange-100 transition disabled:opacity-50 flex items-center gap-1">
-                      {healthRefreshing ? "⏳" : "↻"} Refresh
+                      <Glyph e={healthRefreshing ? "⏳" : "↻"} /> Refresh
                     </button>
                   </div>
                 </div>
@@ -651,13 +652,13 @@ export const AdminDashboard = ({ session, onLogout }) => {
                         .trim() || '—';
                     };
                     const rows = [
-                      { label:"Backend API",  val: health ? (ok(svcs.supabase) ? "Cloud Run ✅" : broken(svcs.supabase) ? "Cloud Run ❌" : "Cloud Run ⚠️") : "Checking…", color: health ? hColor(svcs.supabase) : "text-gray-400" },
-                      { label:"Frontend",     val: "Vercel ✅",                                                                              color: "text-emerald-600" },
+                      { label:"Backend API",  val: health ? (ok(svcs.supabase) ? "Cloud Run" : broken(svcs.supabase) ? "Cloud Run" : "Cloud Run") : "Checking…", color: health ? hColor(svcs.supabase) : "text-gray-400" },
+                      { label:"Frontend",     val: "Vercel",                                                                              color: "text-emerald-600" },
                       { label:"Database",     val: has('supabase')      ? `Supabase ${svcStr(svcs.supabase)}`      : "Supabase —",           color: hColor(svcs.supabase) },
                       { label:"Auth / Push",  val: has('firebase_auth') ? `Firebase ${svcStr(svcs.firebase_auth)}` : "Firebase —",           color: hColor(svcs.firebase_auth) },
                       { label:"SMS Alerts",   val: has('twilio_sms')    ? `Twilio ${svcStr(svcs.twilio_sms)}`      : "email fallback",        color: hColor(svcs.twilio_sms) },
                       { label:"Email (SMTP)", val: has('zoho_smtp')     ? `Zoho ${svcStr(svcs.zoho_smtp)}`         : "Zoho —",               color: hColor(svcs.zoho_smtp) },
-                      { label:"Payments",     val: ok(svcs.razorpay)   ? "Razorpay ✅"                             : "⏳ Pending LLC",         color: ok(svcs.razorpay) ? "text-emerald-600" : "text-gray-400" },
+                      { label:"Payments",     val: ok(svcs.razorpay)   ? "Razorpay"                             : "Pending LLC",         color: ok(svcs.razorpay) ? "text-emerald-600" : "text-gray-400" },
                     ];
                     return rows.map(s => (
                       <div key={s.label} className="flex items-center justify-between bg-white rounded-xl px-3 py-2.5 border border-gray-100">
@@ -680,7 +681,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
             </div>
             {pending.length === 0 ? (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
-                <div className="text-5xl mb-4">🎉</div>
+                <div className="text-5xl mb-4"><Glyph e="🎉" /></div>
                 <div className="font-bold text-gray-700 text-lg mb-1">All caught up!</div>
                 <div className="text-sm text-gray-400">No pending verifications at this time.</div>
               </div>
@@ -690,10 +691,10 @@ export const AdminDashboard = ({ session, onLogout }) => {
                   <div key={pro.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                     <div className={`bg-gradient-to-r ${rColor(pro.sub_role)} px-5 py-3 flex items-center justify-between`}>
                       <div className="flex items-center gap-2">
-                        <span className="text-white text-base">{rIcon(pro.sub_role)}</span>
+                        <span className="text-white text-base"><Glyph e={rIcon(pro.sub_role)} /></span>
                         <span className="text-white font-bold text-sm">{pro.sub_role}</span>
                       </div>
-                      <Bdg text="⏳ Pending" cls="bg-white/20 text-white border-white/20"/>
+                      <Bdg text="Pending" cls="bg-white/20 text-white border-white/20"/>
                     </div>
                     <div className="p-5">
                       <div className="flex items-start gap-3 mb-4">
@@ -702,10 +703,10 @@ export const AdminDashboard = ({ session, onLogout }) => {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="font-bold text-gray-800 text-base">{pro.users?.name || "—"}</div>
-                          <div className="text-xs text-gray-500 mt-0.5">📱 {pro.users?.phone || "—"}</div>
-                          <div className="text-xs text-gray-400 mt-0.5">📍 {pro.city || "—"} · 💼 {pro.experience || "—"}</div>
-                          {pro.license_number && <div className="text-xs text-gray-400 mt-0.5">📋 License: {pro.license_number}</div>}
-                          {pro.clinic_name && <div className="text-xs text-gray-400 mt-0.5">🏥 {pro.clinic_name}</div>}
+                          <div className="text-xs text-gray-500 mt-0.5"><Glyph e="📱" /> {pro.users?.phone || "—"}</div>
+                          <div className="text-xs text-gray-400 mt-0.5"><Glyph e="📍" /> {pro.city || "—"} · <Glyph e="💼" /> {pro.experience || "—"}</div>
+                          {pro.license_number && <div className="text-xs text-gray-400 mt-0.5"><Glyph e="📋" /> License: {pro.license_number}</div>}
+                          {pro.clinic_name && <div className="text-xs text-gray-400 mt-0.5"><Glyph e="🏥" /> {pro.clinic_name}</div>}
                         </div>
                       </div>
                       {pro.bio && <div className="bg-gray-50 rounded-xl p-3 mb-4"><p className="text-xs text-gray-600 italic leading-relaxed">"{pro.bio}"</p></div>}
@@ -723,7 +724,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       {(() => {
                         const doc = Array.isArray(pro.id_documents) ? pro.id_documents[0] : pro.id_documents;
                         if (!doc) return (
-                          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-xs text-amber-700 font-medium">⚠️ No ID documents uploaded yet</div>
+                          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-xs text-amber-700 font-medium"><Glyph e="⚠️" /> No ID documents uploaded yet</div>
                         );
                         const openDoc = async (path) => {
                           if (!path) return dialog.notify({ title: "No document uploaded", message: "This field has no file yet." });
@@ -734,7 +735,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                         };
                         return (
                           <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4 space-y-2">
-                            <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">🪪 Submitted Documents</p>
+                            <p className="text-xs font-bold text-slate-600 uppercase tracking-wider"><Glyph e="🪪" /> Submitted Documents</p>
                             <div className="flex items-center justify-between text-xs">
                               <span className="text-gray-500">ID Type: <strong className="text-gray-800">{doc.doc_type || "—"}</strong></span>
                               <span className="text-gray-500">No: <strong className="text-gray-800">{doc.doc_number || "—"}</strong></span>
@@ -746,15 +747,15 @@ export const AdminDashboard = ({ session, onLogout }) => {
                               </div>
                             )}
                             <div className="flex items-start gap-2 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-xs text-blue-800">
-                              <span className="shrink-0 mt-0.5">📧</span>
+                              <span className="shrink-0 mt-0.5"><Glyph e="📧" /></span>
                               <span>ID photo was emailed to your admin inbox as an attachment — check <strong>admin@mypetclub.app</strong></span>
                             </div>
                           </div>
                         );
                       })()}
                       <div className="flex gap-2">
-                        <button onClick={() => approve(pro.id)} className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl text-sm transition">✅ Approve</button>
-                        <button onClick={() => setRejectModal(pro.id)} className="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl text-sm transition">❌ Reject</button>
+                        <button onClick={() => approve(pro.id)} className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl text-sm transition"><Glyph e="✅" /> Approve</button>
+                        <button onClick={() => setRejectModal(pro.id)} className="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl text-sm transition"><Glyph e="❌" /> Reject</button>
                       </div>
                     </div>
                   </div>
@@ -792,7 +793,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       setConfirmModal({ action: "purge_all_suspended", count });
                     }}
                     className="text-xs font-bold px-3 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 transition flex items-center gap-1">
-                    🗑️ Purge All Suspended ({users.filter(u => !u.is_active && u.role !== 'admin').length})
+                    <Glyph e="🗑️" /> Purge All Suspended ({users.filter(u => !u.is_active && u.role !== 'admin').length})
                   </button>
                 )}
               </div>
@@ -800,7 +801,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
 
             {/* ── Search ── */}
             <div className="relative mb-3">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"><Glyph e="🔍" /></span>
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or phone…"
                 className="w-full border border-gray-200 rounded-2xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100 bg-white transition"/>
             </div>
@@ -810,7 +811,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
               {["All","customer","Groomer","Trainer","Vet","Walker","Boarding"].map(r => (
                 <button key={r} onClick={() => setRoleFilter(r)}
                   className={`text-xs font-semibold px-3 py-2 rounded-full whitespace-nowrap transition-all shrink-0 ${roleFilter === r ? "bg-orange-500 text-white shadow-sm" : "bg-white border border-gray-200 text-gray-600"}`}>
-                  {r === "customer" ? "🐕 Owners" : r === "All" ? "All" : `${rIcon(r)} ${r}s`}
+                  {r === "customer" ? "Owners" : r === "All" ? "All" : `${rIcon(r)} ${r}s`}
                 </button>
               ))}
             </div>
@@ -824,11 +825,11 @@ export const AdminDashboard = ({ session, onLogout }) => {
                 <div className="flex gap-2 flex-wrap justify-end">
                   <button onClick={handleBulkSuspend}
                     className="text-xs font-bold px-3 py-2 bg-amber-500 hover:bg-amber-600 rounded-xl transition">
-                    ⏸ Suspend All
+                    <Glyph e="⏸" /> Suspend All
                   </button>
                   <button onClick={handleBulkDelete}
                     className="text-xs font-bold px-3 py-2 bg-red-600 hover:bg-red-700 rounded-xl transition">
-                    🗑️ Delete All
+                    <Glyph e="🗑️" /> Delete All
                   </button>
                   <button onClick={() => setSelectedUsers(new Set())}
                     className="text-xs font-semibold px-3 py-2 bg-white/10 hover:bg-white/20 rounded-xl transition">
@@ -867,7 +868,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
 
                     const openCustDoc = async () => {
                       try { const r = await api.getSignedDocUrl(custDoc.id_photo_url); window.open(r.url, "_blank", "noopener,noreferrer"); }
-                      catch { showToast("❌ Could not load document", "error"); }
+                      catch { showToast("Could not load document", "error"); }
                     };
 
                     return (
@@ -891,7 +892,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                           </div>
                           {/* Avatar */}
                           <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center text-lg shrink-0 mt-0.5">
-                            {rIcon(proRole || u.role)}
+                            <Glyph e={rIcon(proRole || u.role)} />
                           </div>
                           {/* Info */}
                           <div className="flex-1 min-w-0">
@@ -901,9 +902,9 @@ export const AdminDashboard = ({ session, onLogout }) => {
 
                             {/* Date Registered + Last Active */}
                             <div className="flex flex-wrap gap-x-3 mt-1 text-[11px] text-gray-400">
-                              {u.created_at && <span title="Date Registered">📅 Joined {fmtShort(u.created_at)}</span>}
+                              {u.created_at && <span title="Date Registered"><Glyph e="📅" /> Joined {fmtShort(u.created_at)}</span>}
                               {(u.updated_at || u.last_active_at) &&
-                                <span title="Last Active">🕐 Active {fmtShort(u.last_active_at || u.updated_at)}</span>}
+                                <span title="Last Active"><Glyph e="🕐" /> Active {fmtShort(u.last_active_at || u.updated_at)}</span>}
                             </div>
 
                             {/* Status badges */}
@@ -914,7 +915,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                               {proRole && verStatus &&
                                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${sColor(verStatus)}`}>{verStatus}</span>}
                               {hasCustDoc &&
-                                <span className="text-xs font-semibold px-2 py-0.5 rounded-full border bg-blue-50 text-blue-600 border-blue-200">🪪 ID on file</span>}
+                                <span className="text-xs font-semibold px-2 py-0.5 rounded-full border bg-blue-50 text-blue-600 border-blue-200"><Glyph e="🪪" /> ID on file</span>}
                             </div>
 
                             {/* Real-time deletion countdown */}
@@ -931,7 +932,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                           {hasCustDoc && (
                             <button onClick={openCustDoc}
                               className="text-xs font-bold px-3 py-1.5 rounded-lg border border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100 transition">
-                              🪪 View ID
+                              <Glyph e="🪪" /> View ID
                             </button>
                           )}
                           {custDoc && custDoc.id_doc_type && !hasCustDoc && (
@@ -950,20 +951,20 @@ export const AdminDashboard = ({ session, onLogout }) => {
                             setEditUserForm({});
                           }}
                             className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition">
-                            ✏️ Edit
+                            <Glyph e="✏️" /> Edit
                           </button>
 
                           {/* Suspend / Restore */}
                           <button onClick={() => suspend(u.id)}
                             className={`text-xs font-semibold px-3 py-1.5 rounded-lg border transition ${u.is_active ? "border-red-200 text-red-500 hover:bg-red-50" : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"}`}>
-                            {u.is_active ? "⏸ Suspend" : "▶ Restore"}
+                            {u.is_active ? "Suspend" : "▶ Restore"}
                           </button>
 
                           {/* Delete (suspended only) */}
                           {!u.is_active && (
                             <button onClick={() => deleteUser(u.id)}
                               className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-red-300 text-red-600 bg-red-50 hover:bg-red-100 transition">
-                              🗑️ Delete
+                              <Glyph e="🗑️" /> Delete
                             </button>
                           )}
 
@@ -972,7 +973,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                             <div className="relative">
                               <button onClick={() => setRolePopover(rp => rp === u.id ? null : u.id)}
                                 className="text-xs font-bold px-3 py-1.5 rounded-lg border border-orange-200 text-orange-600 bg-orange-50 hover:bg-orange-100 transition flex items-center gap-1">
-                                🏷 Assign Role <span className="text-[10px]">{rolePopover === u.id ? "▲" : "▼"}</span>
+                                <Glyph e="🏷" /> Assign Role <span className="text-[10px]">{rolePopover === u.id ? "▲" : "▼"}</span>
                               </button>
                               {rolePopover === u.id && (
                                 <>
@@ -988,10 +989,10 @@ export const AdminDashboard = ({ session, onLogout }) => {
                                             setUsers(l => l.map(x => x.id === u.id
                                               ? { ...x, professional_profiles: [{ ...(x.professional_profiles?.[0] || {}), sub_role: role }] }
                                               : x));
-                                            showToast(`✅ Set as ${role}`);
-                                          } catch (err) { showToast("❌ " + (err.message || "Failed"), "error"); }
+                                            showToast(`Set as ${role}`);
+                                          } catch (err) { showToast((err.message || "Failed"), "error"); }
                                         }}>
-                                        <span>{icon}</span> {role}
+                                        <span><Glyph e={icon} /></span> {role}
                                       </button>
                                     ))}
                                   </div>
@@ -1078,7 +1079,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                 { l:"Completed",  v:bookings.filter(b=>b.status==="completed").length,  c:"bg-emerald-50 text-emerald-700", s:"completed" },
                 { l:"Searching",  v:bookings.filter(b=>b.assignment_status==="searching").length, c:"bg-orange-50 text-orange-700", s:"All" },
                 { l:"Confirmed",  v:bookings.filter(b=>b.assignment_status==="confirmed").length, c:"bg-violet-50 text-violet-700", s:"All" },
-                { l:"🚗 En Route",v:bookings.filter(b=>["on_the_way","in_progress"].includes(b.assignment_status)).length, c:"bg-amber-50 text-amber-700", s:"All" },
+                { l:"En Route",v:bookings.filter(b=>["on_the_way","in_progress"].includes(b.assignment_status)).length, c:"bg-amber-50 text-amber-700", s:"All" },
               ].map(s => (
                 <button key={s.l} onClick={() => setBStatus(s.s === bStatus ? "All" : s.s)}
                   className={`rounded-xl p-3 text-center transition ${s.c} ${bStatus === s.s && s.s !== "All" ? "ring-2 ring-offset-1 ring-current" : ""}`}>
@@ -1090,7 +1091,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
 
             {/* Search */}
             <div className="relative mb-3">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"><Glyph e="🔍" /></span>
               <input value={bSearch} onChange={e => setBSearch(e.target.value)}
                 placeholder="Search by customer name, phone, or service…"
                 className="w-full border border-gray-200 rounded-2xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100 bg-white transition"/>
@@ -1136,8 +1137,8 @@ export const AdminDashboard = ({ session, onLogout }) => {
               <div className="space-y-3">
                 {filtered.map((b,i) => {
                   const assignBadge = {
-                    confirmed:"✅ Confirmed", searching:"🔍 Searching", offered:"📤 Offered",
-                    no_pros_available:"⚠️ No Pros", cancelled:"❌ Cancelled"
+                    confirmed:"Confirmed", searching:"Searching", offered:"Offered",
+                    no_pros_available:"No Pros", cancelled:"Cancelled"
                   }[b.assignment_status] || b.assignment_status;
                   const custName = b.users?.name || b.users?.phone || null;
                   return (
@@ -1145,12 +1146,12 @@ export const AdminDashboard = ({ session, onLogout }) => {
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-base">{({Groomer:"✂️",Trainer:"🐕‍🦺",Vet:"🏥",Walker:"🦮",Boarding:"🏠"})[b.service_type] || "🐕"}</span>
+                          <span className="text-base"><Glyph e={({Groomer:"✂️",Trainer:"🐕‍🦺",Vet:"🏥",Walker:"🦮",Boarding:"🏠"})[b.service_type] || "🐕"} /></span>
                           <div className="font-bold text-sm text-gray-800 truncate">{b.service_name || b.service_type || "Service"}</div>
                         </div>
                         {custName && (
                           <div className="flex items-center gap-1 text-xs text-blue-600 font-medium mt-0.5">
-                            <span>👤</span><span>{custName}</span>
+                            <span><Glyph e="👤" /></span><span>{custName}</span>
                           </div>
                         )}
                         <div className="text-xs text-gray-400 mt-0.5">{b.scheduled_at ? `${fmtDate(b.scheduled_at)} · ${fmtTime(b.scheduled_at)}` : "—"}</div>
@@ -1214,7 +1215,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       <button
                         onClick={() => openAssignModal(b)}
                         className="mt-3 w-full bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white font-bold text-xs py-2.5 rounded-xl transition-all flex items-center justify-center gap-2">
-                        <span>👤</span> Assign Provider
+                        <span><Glyph e="👤" /></span> Assign Provider
                       </button>
                     )}
                     {/* ── Admin cancel button ── */}
@@ -1246,7 +1247,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                           <span>Fee: <strong>{currencySymbol}{parseFloat(b.cancellation_fee||0).toFixed(2)}</strong></span>
                           <span>Refund: <strong className="text-emerald-700">{currencySymbol}{parseFloat(b.refund_amount||0).toFixed(2)}</strong></span>
                           <span className={`font-bold ${b.refund_status === 'processed' ? 'text-emerald-600' : 'text-amber-600'}`}>
-                            {b.refund_status === 'processed' ? '✓ Refund Processed' : b.refund_status === 'not_applicable' ? 'No Refund' : '⏳ Refund Pending'}
+                            {b.refund_status === 'processed' ? '✓ Refund Processed' : b.refund_status === 'not_applicable' ? 'No Refund' : 'Refund Pending'}
                           </span>
                         </div>
                         {b.refund_amount > 0 && b.refund_status === 'pending' && (
@@ -1273,13 +1274,13 @@ export const AdminDashboard = ({ session, onLogout }) => {
           );
         })()}
 
-        {/* ── 🗺️ LIVE TRIPS OVERVIEW ── */}
+        {/* ── LIVE TRIPS OVERVIEW ── */}
         {view === "live" && (() => {
           const liveTrips = bookings.filter(b => ["on_the_way","in_progress"].includes(b.assignment_status));
           return (
             <div className="max-w-2xl mx-auto px-5 py-6">
               <div className="flex items-center justify-between mb-5">
-                <h1 className="text-2xl font-extrabold text-gray-800">🗺️ Live Trips</h1>
+                <h1 className="text-2xl font-extrabold text-gray-800"><Glyph e="🗺️" /> Live Trips</h1>
                 <div className="flex items-center gap-2">
                   {liveTrips.length > 0 && (
                     <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1">
@@ -1290,18 +1291,18 @@ export const AdminDashboard = ({ session, onLogout }) => {
                   <button
                     onClick={() => api.getBookings().then(r => setBookings(r.bookings || [])).catch(() => {})}
                     className="text-xs bg-orange-50 border border-orange-200 text-orange-600 font-bold px-3 py-1.5 rounded-full hover:bg-orange-100 transition">
-                    🔄 Refresh
+                    <Glyph e="🔄" /> Refresh
                   </button>
                 </div>
               </div>
 
               <div className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 mb-5 text-xs text-blue-700 font-medium">
-                📡 Auto-refreshes every 15 seconds · GPS updated every 15s by professional's device
+                <Glyph e="📡" /> Auto-refreshes every 15 seconds · GPS updated every 15s by professional's device
               </div>
 
               {liveTrips.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
-                  <div className="text-5xl mb-4">🗺️</div>
+                  <div className="text-5xl mb-4"><Glyph e="🗺️" /></div>
                   <div className="font-bold text-gray-700 text-lg mb-1">No active trips</div>
                   <div className="text-sm text-gray-400">Trips appear here when a professional clicks "On My Way".</div>
                 </div>
@@ -1323,17 +1324,17 @@ export const AdminDashboard = ({ session, onLogout }) => {
                           <div className="flex items-center gap-2">
                             <span className={`w-2.5 h-2.5 rounded-full ${statusColor} animate-pulse inline-block`}/>
                             <span className="text-white font-bold text-sm">{b.service_name || b.service_type || "Service"}</span>
-                            {petName && <span className="text-gray-400 text-xs">· 🐾 {petName}</span>}
+                            {petName && <span className="text-gray-400 text-xs">· <Glyph e="🐾" /> {petName}</span>}
                           </div>
                           <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${b.assignment_status === "in_progress" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-orange-500/20 text-orange-300 border border-orange-500/30"}`}>
-                            {b.assignment_status === "in_progress" ? "🔧 In Progress" : "🚗 On The Way"}
+                            {b.assignment_status === "in_progress" ? "In Progress" : "On The Way"}
                           </span>
                         </div>
 
                         <div className="p-5">
                           {/* Customer info */}
                           <div className="flex items-center gap-3 mb-3">
-                            <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center text-base shrink-0">👤</div>
+                            <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center text-base shrink-0"><Glyph e="👤" /></div>
                             <div>
                               <div className="font-bold text-gray-800 text-sm">{custName}</div>
                               <div className="text-xs text-gray-400">{b.users?.phone || "—"}</div>
@@ -1343,7 +1344,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                           {/* GPS info grid */}
                           <div className="grid grid-cols-2 gap-3 mb-4">
                             <div className={`rounded-xl p-3 border ${hasPro ? "bg-emerald-50 border-emerald-200" : "bg-gray-50 border-gray-200"}`}>
-                              <div className="text-xs font-semibold text-gray-500 mb-1">🚗 Professional GPS</div>
+                              <div className="text-xs font-semibold text-gray-500 mb-1"><Glyph e="🚗" /> Professional GPS</div>
                               {hasPro ? (
                                 <>
                                   <div className="text-xs font-bold text-emerald-700 font-mono">{b.pro_lat?.toFixed(5)}, {b.pro_lng?.toFixed(5)}</div>
@@ -1354,7 +1355,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                               )}
                             </div>
                             <div className={`rounded-xl p-3 border ${hasCust ? "bg-blue-50 border-blue-200" : "bg-gray-50 border-gray-200"}`}>
-                              <div className="text-xs font-semibold text-gray-500 mb-1">📍 Customer Location</div>
+                              <div className="text-xs font-semibold text-gray-500 mb-1"><Glyph e="📍" /> Customer Location</div>
                               {hasCust ? (
                                 <div className="text-xs font-bold text-blue-700 font-mono">{b.address_lat?.toFixed(5)}, {b.address_lng?.toFixed(5)}</div>
                               ) : (
@@ -1371,7 +1372,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex-1 flex items-center justify-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold py-2.5 rounded-xl hover:bg-emerald-100 transition">
-                                🗺️ Track Pro
+                                <Glyph e="🗺️" /> Track Pro
                               </a>
                             )}
                             {hasCust && (
@@ -1380,7 +1381,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex-1 flex items-center justify-center gap-1.5 bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold py-2.5 rounded-xl hover:bg-blue-100 transition">
-                                📍 Customer
+                                <Glyph e="📍" /> Customer
                               </a>
                             )}
                             {hasPro && hasCust && (
@@ -1389,16 +1390,16 @@ export const AdminDashboard = ({ session, onLogout }) => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex-1 flex items-center justify-center gap-1.5 bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold py-2.5 rounded-xl hover:bg-orange-100 transition">
-                                🧭 Route
+                                <Glyph e="🧭" /> Route
                               </a>
                             )}
                           </div>
 
                           {/* Appointment details */}
                           <div className="mt-3 pt-3 border-t border-gray-50 flex items-center gap-4 text-xs text-gray-400">
-                            {b.scheduled_at && <span>📅 {fmtDate(b.scheduled_at)} {fmtTime(b.scheduled_at)}</span>}
+                            {b.scheduled_at && <span><Glyph e="📅" /> {fmtDate(b.scheduled_at)} {fmtTime(b.scheduled_at)}</span>}
                             {(b.total_amount || b.amount) && <span>{currencySymbol}{parseFloat(b.total_amount || b.amount || 0).toFixed(2)}</span>}
-                            {b.ten_min_notified && <span className="text-amber-600 font-semibold">⏱ 10-min alert sent</span>}
+                            {b.ten_min_notified && <span className="text-amber-600 font-semibold"><Glyph e="⏱" /> 10-min alert sent</span>}
                           </div>
                         </div>
                       </div>
@@ -1410,12 +1411,12 @@ export const AdminDashboard = ({ session, onLogout }) => {
           );
         })()}
 
-        {/* ══ 📈 REPORTS ═══════════════════════════════════════════════════ */}
+        {/* ══ REPORTS ═══════════════════════════════════════════════════ */}
         {view === "reports" && (
           <div className="max-w-2xl mx-auto px-5 py-6 space-y-5">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <h1 className="text-xl font-extrabold text-gray-800">📈 Revenue Report</h1>
+                <h1 className="text-xl font-extrabold text-gray-800"><Glyph e="📈" /> Revenue Report</h1>
                 <p className="text-sm text-gray-400 mt-0.5">Earnings by professional — platform vs provider split</p>
               </div>
             </div>
@@ -1439,7 +1440,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                     onClick={async () => {
                       setRevenueLoading(true);
                       try { const r = await api.revenueReport(revenueFrom, revenueTo); setRevenueData(r); }
-                      catch (e) { showToast("❌ " + e.message, "error"); }
+                      catch (e) { showToast(e.message, "error"); }
                       finally { setRevenueLoading(false); }
                     }}
                     className="px-5 py-2.5 bg-gray-900 text-white text-sm font-bold rounded-xl hover:bg-gray-700 disabled:opacity-60 transition flex items-center gap-2">
@@ -1465,7 +1466,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
 
             {!revenueData && !revenueLoading && (
               <div className="text-center py-12 text-gray-400">
-                <div className="text-5xl mb-3">📈</div>
+                <div className="text-5xl mb-3"><Glyph e="📈" /></div>
                 <p className="font-semibold text-gray-500">Select a date range and run the report</p>
               </div>
             )}
@@ -1484,7 +1485,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                     <div><div className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1">PETclub Net</div><div className="text-orange-400 text-xl font-extrabold">₹{parseFloat(platform).toLocaleString()}</div></div>
                     <div><div className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1">Providers</div><div className="text-emerald-400 text-xl font-extrabold">₹{parseFloat(provider).toLocaleString()}</div></div>
                   </div>
-                  <div className="text-[10px] text-gray-400 text-center mt-1">⚠️ Report totals are server-aggregated — INR and USD amounts are summed together. Use the Bookings tab for per-currency breakdown.</div>
+                  <div className="text-[10px] text-gray-400 text-center mt-1"><Glyph e="⚠️" /> Report totals are server-aggregated — INR and USD amounts are summed together. Use the Bookings tab for per-currency breakdown.</div>
 
                   {/* Per-professional breakdown */}
                   {rows.length > 0 ? (
@@ -1502,7 +1503,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                             <div key={i} className="px-5 py-3.5">
                               <div className="flex items-center gap-3 mb-2">
                                 <div className="w-9 h-9 bg-gray-100 rounded-xl flex items-center justify-center text-base shrink-0">
-                                  {({Groomer:"✂️",Trainer:"🐕‍🦺",Vet:"🏥",Walker:"🦮",Boarding:"🏠"})[r.sub_role] || "🧑‍💼"}
+                                  <Glyph e={({Groomer:"✂️",Trainer:"🐕‍🦺",Vet:"🏥",Walker:"🦮",Boarding:"🏠"})[r.sub_role] || "🧑‍💼"} />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <div className="font-semibold text-sm text-gray-800 truncate">{r.name || r.professional_name || "—"}</div>
@@ -1530,7 +1531,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                     </div>
                   ) : (
                     <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
-                      <div className="text-4xl mb-3">📭</div>
+                      <div className="text-4xl mb-3"><Glyph e="📭" /></div>
                       <p className="font-semibold text-gray-500">No completed bookings in this range</p>
                     </div>
                   )}
@@ -1540,7 +1541,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
           </div>
         )}
 
-        {/* ══ 🎁 LOYALTY ════════════════════════════════════════════════════ */}
+        {/* ══ LOYALTY ════════════════════════════════════════════════════ */}
         {view === "loyalty" && (() => {
           // Customers filtered by the search query in this panel (separate from the users-tab search)
           const loyaltyCustomers = users.filter(u =>
@@ -1569,11 +1570,11 @@ export const AdminDashboard = ({ session, onLogout }) => {
                   : u
               ));
               setLoyaltyTarget(prev => prev ? { ...prev, loyalty_points: r.newBalance ?? newBal } : prev);
-              showToast(`✅ ${isAward ? "Awarded" : "Deducted"} ${Math.abs(pts)} pts — new balance: ${r.newBalance ?? newBal}`);
+              showToast(`${isAward ? "Awarded" : "Deducted"} ${Math.abs(pts)} pts — new balance: ${r.newBalance ?? newBal}`);
               setLoyaltyPoints("");
               setLoyaltyDesc("");
             } catch (e) {
-              showToast("❌ " + (e.message || "Failed to update points"), "error");
+              showToast((e.message || "Failed to update points"), "error");
             }
             setLoyaltySubmitting(false);
           };
@@ -1581,7 +1582,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
           return (
             <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
               <div>
-                <h1 className="text-xl font-extrabold text-gray-800">🎁 Loyalty Points</h1>
+                <h1 className="text-xl font-extrabold text-gray-800"><Glyph e="🎁" /> Loyalty Points</h1>
                 <p className="text-sm text-gray-400 mt-0.5">Award credits, fix errors, or issue goodwill adjustments</p>
               </div>
 
@@ -1691,7 +1692,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       <div className={`rounded-xl px-4 py-3 flex items-center gap-3 border ${
                         isAward ? "bg-emerald-50 border-emerald-200" : "bg-red-50 border-red-200"
                       }`}>
-                        <span className="text-2xl">{isAward ? "🎉" : "📉"}</span>
+                        <span className="text-2xl"><Glyph e={isAward ? "🎉" : "📉"} /></span>
                         <div className="flex-1">
                           <div className={`font-bold text-sm ${isAward ? "text-emerald-700" : "text-red-600"}`}>
                             {isAward ? "Award" : "Deduct"} {Math.abs(pts)} credits
@@ -1716,8 +1717,8 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       {loyaltySubmitting
                         ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/>Processing…</>
                         : isDeduct
-                          ? `📉 Deduct ${Math.abs(pts)} Points`
-                          : `🎁 Award ${pts || 0} Points`}
+                          ? `Deduct ${Math.abs(pts)} Points`
+                          : `Award ${pts || 0} Points`}
                     </button>
                     {!canSubmit && loyaltyTarget && loyaltyDesc.trim().length > 0 && loyaltyDesc.trim().length < 3 && (
                       <p className="text-xs text-red-500 -mt-2">Please write a reason (at least 3 characters).</p>
@@ -1737,7 +1738,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       api.loyaltyStats(30).then(r => setLoyaltyStats(r)).catch(() => {}).finally(() => setLoyaltyStatsLoading(false));
                     }}
                     className="text-xs text-orange-500 font-semibold hover:text-orange-600 transition">
-                    🔄 Refresh
+                    <Glyph e="🔄" /> Refresh
                   </button>
                 </div>
 
@@ -1765,7 +1766,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       <div className="grid grid-cols-2 gap-3 mb-4">
                         {statCards.map(c => (
                           <div key={c.label} className={`rounded-xl p-3.5 border ${c.bg} ${c.border}`}>
-                            <div className="text-lg mb-1">{c.icon}</div>
+                            <div className="text-lg mb-1"><Glyph e={c.icon} /></div>
                             <div className={`text-2xl font-extrabold ${c.color}`}>{c.value}</div>
                             <div className="text-xs text-gray-500 font-medium mt-0.5">{c.label}</div>
                           </div>
@@ -1775,7 +1776,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       {/* Top earners leaderboard */}
                       {Array.isArray(s.top_earners) && s.top_earners.length > 0 && (
                         <div>
-                          <div className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">🏆 Top Earners</div>
+                          <div className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2"><Glyph e="🏆" /> Top Earners</div>
                           <div className="space-y-1.5">
                             {s.top_earners.slice(0, 5).map((e, i) => (
                               <div key={e.user_id || i} className="flex items-center gap-3 px-3 py-2.5 bg-gray-50 rounded-xl">
@@ -1801,7 +1802,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                                     }
                                   }}
                                   className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-orange-200 text-orange-600 bg-orange-50 hover:bg-orange-100 transition shrink-0">
-                                  ➕
+                                  <Glyph e="➕" />
                                 </button>
                               </div>
                             ))}
@@ -1813,7 +1814,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       {Array.isArray(s.anomalies) && s.anomalies.length > 0 && (
                         <div className="mt-4 bg-red-50 border border-red-200 rounded-xl p-4">
                           <div className="flex items-center gap-2 mb-2">
-                            <span className="text-base">🚨</span>
+                            <span className="text-base"><Glyph e="🚨" /></span>
                             <span className="font-bold text-red-700 text-sm">Anomaly Alerts ({s.anomalies.length})</span>
                           </div>
                           <div className="space-y-1.5">
@@ -1835,27 +1836,27 @@ export const AdminDashboard = ({ session, onLogout }) => {
           );
         })()}
 
-        {/* ══ 🗄️ DB HEALTH ══════════════════════════════════════════════════ */}
+        {/* ══ DB HEALTH ══════════════════════════════════════════════════ */}
         {view === "dbhealth" && (
           <div className="max-w-2xl mx-auto px-5 py-6 space-y-5">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <h1 className="text-xl font-extrabold text-gray-800">🗄️ DB Health</h1>
+              <h1 className="text-xl font-extrabold text-gray-800"><Glyph e="🗄️" /> DB Health</h1>
               <button
                 onClick={async () => {
                   setDbAuditLoading(true);
                   try { const r = await api.dbAudit(); setDbAudit(r.audit); }
-                  catch (e) { showToast("❌ " + e.message, "error"); }
+                  catch (e) { showToast(e.message, "error"); }
                   finally { setDbAuditLoading(false); }
                 }}
                 disabled={dbAuditLoading}
                 className="text-sm font-bold px-4 py-2 bg-gray-900 text-white rounded-xl hover:bg-gray-700 disabled:opacity-60 transition flex items-center gap-2">
-                {dbAuditLoading ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/>Scanning…</> : "🔍 Run Audit"}
+                {dbAuditLoading ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/>Scanning…</> : "Run Audit"}
               </button>
             </div>
 
             {!dbAudit && !dbAuditLoading && (
               <div className="text-center py-16 text-gray-400">
-                <div className="text-5xl mb-3">🗄️</div>
+                <div className="text-5xl mb-3"><Glyph e="🗄️" /></div>
                 <p className="font-semibold text-gray-500">Click "Run Audit" to scan all tables</p>
                 <p className="text-xs mt-1">Checks for orphaned rows, stale records, and expired tokens</p>
               </div>
@@ -1900,7 +1901,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       { label:"Payment Logs",      value: a.payment_logs?.total,icon:"💳" },
                     ].map(c => (
                       <div key={c.label} className={`rounded-2xl p-4 border ${c.warn ? "bg-red-50 border-red-200" : "bg-white border-gray-100"}`}>
-                        <div className="text-xs text-gray-500 font-medium">{c.icon} {c.label}</div>
+                        <div className="text-xs text-gray-500 font-medium"><Glyph e={c.icon} /> {c.label}</div>
                         <div className={`text-2xl font-extrabold mt-1 ${c.warn ? "text-red-600" : "text-gray-800"}`}>{c.value ?? "—"}</div>
                       </div>
                     ))}
@@ -1909,14 +1910,14 @@ export const AdminDashboard = ({ session, onLogout }) => {
                   {/* Issues */}
                   {issues.length === 0 ? (
                     <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center">
-                      <div className="text-3xl mb-2">✅</div>
+                      <div className="text-3xl mb-2"><Glyph e="✅" /></div>
                       <p className="font-bold text-emerald-700">Database is clean</p>
                       <p className="text-xs text-emerald-600 mt-1">No stale or orphaned data found.</p>
                     </div>
                   ) : (
                     <div className="bg-white border border-gray-100 rounded-2xl divide-y divide-gray-100">
                       <div className="px-4 py-3 font-bold text-gray-700 text-sm flex items-center gap-2">
-                        ⚠️ Issues Found ({issues.length})
+                        <Glyph e="⚠️" /> Issues Found ({issues.length})
                       </div>
                       {issues.map((iss, i) => (
                         <div key={i} className="px-4 py-3 flex items-center gap-3">
@@ -1935,21 +1936,21 @@ export const AdminDashboard = ({ session, onLogout }) => {
                         try {
                           const r = await api.dbCleanup(cleanTargets);
                           const total = Object.values(r.cleaned).reduce((s, v) => s + (typeof v === 'number' ? v : 0), 0);
-                          showToast(`🧹 Cleaned ${total} stale record${total !== 1 ? 's' : ''}.`);
+                          showToast(`Cleaned ${total} stale record${total !== 1 ? 's' : ''}.`);
                           // Re-run audit to reflect new state
                           const fresh = await api.dbAudit();
                           setDbAudit(fresh.audit);
                           // Also refresh users list
                           const usersRes = await api.getAdminUsers().catch(() => null);
                           if (usersRes?.users) setUsers(usersRes.users);
-                        } catch (e) { showToast("❌ " + e.message, "error"); }
+                        } catch (e) { showToast(e.message, "error"); }
                         finally { setDbCleanLoading(false); }
                       }}
                       disabled={dbCleanLoading}
                       className="w-full py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-2xl transition disabled:opacity-60 flex items-center justify-center gap-2">
                       {dbCleanLoading
                         ? <><span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"/>Cleaning…</>
-                        : `🧹 Clean Up All Issues (${cleanTargets.length} ${cleanTargets.length !== 1 ? 'categories' : 'category'})`}
+                        : `Clean Up All Issues (${cleanTargets.length} ${cleanTargets.length !== 1 ? 'categories' : 'category'})`}
                     </button>
                   )}
                 </>
@@ -1962,12 +1963,12 @@ export const AdminDashboard = ({ session, onLogout }) => {
           return (
             <div className="max-w-3xl mx-auto px-5 py-6 space-y-5">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <h1 className="text-xl font-extrabold text-gray-800">💸 Payout Requests</h1>
+                <h1 className="text-xl font-extrabold text-gray-800"><Glyph e="💸" /> Payout Requests</h1>
                 <button onClick={async () => {
                   try { const r = await api.adminGetPayouts(); setPayouts(r.payouts || []); }
-                  catch (e) { showToast("❌ " + e.message, "error"); }
+                  catch (e) { showToast(e.message, "error"); }
                 }} className="text-xs font-bold text-orange-600 border border-orange-200 bg-orange-50 px-4 py-2 rounded-xl hover:bg-orange-100 transition">
-                  🔄 Refresh
+                  <Glyph e="🔄" /> Refresh
                 </button>
               </div>
               {payouts.length === 0 ? (
@@ -2007,13 +2008,13 @@ export const AdminDashboard = ({ session, onLogout }) => {
                           if (!(await dialog.confirm({ title: "Mark earnings as paid?", message: `All pending earnings for ${user?.name || "this professional"} will be marked as paid.`, confirmLabel: "Mark as paid" }))) return;
                           try {
                             await api.adminMarkPaid(p.prof_id);
-                            showToast("✅ Marked as paid");
+                            showToast("Marked as paid");
                             const r = await api.adminGetPayouts();
                             setPayouts(r.payouts || []);
-                          } catch (e) { showToast("❌ " + e.message, "error"); }
+                          } catch (e) { showToast(e.message, "error"); }
                         }}
                         className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm rounded-xl transition">
-                        ✅ Mark Paid — Transfer {p.pending_inr > 0 ? `₹${p.pending_inr.toFixed(2)}` : `$${p.pending_usd.toFixed(2)}`}
+                        <Glyph e="✅" /> Mark Paid — Transfer {p.pending_inr > 0 ? `₹${p.pending_inr.toFixed(2)}` : `$${p.pending_usd.toFixed(2)}`}
                       </button>
                     )}
                   </div>
@@ -2037,8 +2038,8 @@ export const AdminDashboard = ({ session, onLogout }) => {
               className={`flex-1 flex flex-col items-center py-3 text-xs font-semibold transition-colors relative ${view === n.id ? "text-orange-500" : "text-gray-400"}`}>
               {view === n.id && <div className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-orange-500 rounded-full"/>}
               <span className="text-xl mb-0.5 relative">
-                {n.icon}
-                {n.badge > 0 && <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">{n.badge}</span>}
+                <Glyph e={n.icon} />
+                {n.badge > 0 && <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold"><Glyph e={n.badge} /></span>}
               </span>
               {n.label}
             </button>
@@ -2053,7 +2054,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
                 className={`flex-1 flex flex-col items-center py-3 text-xs font-semibold transition-colors relative ${moreActive || mobileMenuOpen ? "text-orange-500" : "text-gray-400"}`}>
                 {(moreActive || mobileMenuOpen) && <div className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-orange-500 rounded-full"/>}
                 <span className="text-xl mb-0.5 relative">
-                  {mobileMenuOpen ? "✕" : "⋯"}
+                  <Glyph e={mobileMenuOpen ? "✕" : "⋯"} />
                   {moreBadge > 0 && <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">{moreBadge}</span>}
                 </span>
                 More
@@ -2079,7 +2080,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
             <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 ${
               confirmModal.action.includes("delete") ? "bg-red-100" : "bg-amber-100"
             }`}>
-              {confirmModal.action.includes("delete") ? "🗑️" : "⏸"}
+              <Glyph e={confirmModal.action.includes("delete") ? "🗑️" : "⏸"} />
             </div>
 
             {/* Title */}
@@ -2135,8 +2136,8 @@ export const AdminDashboard = ({ session, onLogout }) => {
               >
                 {confirmLoading
                   ? "Processing…"
-                  : confirmModal.action === "purge_all_suspended" ? "🗑️ Purge All"
-                  : confirmModal.action.includes("delete") ? "🗑️ Delete" : "⏸ Suspend"}
+                  : confirmModal.action === "purge_all_suspended" ? "Purge All"
+                  : confirmModal.action.includes("delete") ? "Delete" : "Suspend"}
               </button>
             </div>
           </div>
@@ -2147,7 +2148,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
           Moved here from inside the verify view (where it was unreachable).
           The Edit button lives in the users view, so the modal must be global. */}
       {editUserModal && (
-        <Modal title={`✏️ Edit User — ${editUserModal.name || editUserModal.id}`} onClose={() => { setEditUserModal(null); setEditUserForm({}); }}>
+        <Modal title={`Edit User — ${editUserModal.name || editUserModal.id}`} onClose={() => { setEditUserModal(null); setEditUserForm({}); }}>
           <p className="text-xs text-gray-400 mb-4">Correct bad data for this user. Leave a field unchanged to keep the current value.</p>
           <Inp label="Full Name" defaultValue={editUserModal.name || ""} onChange={e => setEditUserForm(f => ({ ...f, name: e.target.value }))} placeholder="Full name" />
           <div className="mb-3">
@@ -2162,7 +2163,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
             {editUserModal.email && (
               <p className="text-xs text-amber-600 mt-1">
                 Current: <strong>{editUserModal.email}</strong>
-                {(editUserModal.email.endsWith(".conm") || editUserModal.email.endsWith(".con")) && " ⚠️ Bad TLD"}
+                {(editUserModal.email.endsWith(".conm") || editUserModal.email.endsWith(".con")) && " Bad TLD"}
               </p>
             )}
           </div>
@@ -2179,7 +2180,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
             </button>
             <button onClick={saveEditUser} disabled={editUserSaving}
               className="flex-1 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold py-3 rounded-xl text-sm transition">
-              {editUserSaving ? "Saving…" : "💾 Save Changes"}
+              {editUserSaving ? "Saving…" : "Save Changes"}
             </button>
           </div>
         </Modal>
@@ -2203,7 +2204,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
             {/* Search */}
             <div className="px-5 pt-4 pb-2">
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"><Glyph e="🔍" /></span>
                 <input
                   value={assignSearch}
                   onChange={e => setAssignSearch(e.target.value)}
@@ -2233,9 +2234,9 @@ export const AdminDashboard = ({ session, onLogout }) => {
                       <div key={p.id} className="flex items-center justify-between bg-gray-50 rounded-2xl px-4 py-3 hover:bg-orange-50 transition">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-base">{({Groomer:"✂️",Trainer:"🐕‍🦺",Vet:"🏥",Walker:"🦮",Boarding:"🏠"})[p.sub_role] || "👤"}</span>
+                            <span className="text-base"><Glyph e={({Groomer:"✂️",Trainer:"🐕‍🦺",Vet:"🏥",Walker:"🦮",Boarding:"🏠"})[p.sub_role] || "👤"} /></span>
                             <span className="font-bold text-sm text-gray-800 truncate">{p.users?.name || "—"}</span>
-                            {p.rating && <span className="text-[10px] bg-amber-50 text-amber-600 font-bold px-1.5 py-0.5 rounded-full">⭐ {p.rating}</span>}
+                            {p.rating && <span className="text-[10px] bg-amber-50 text-amber-600 font-bold px-1.5 py-0.5 rounded-full"><Glyph e="⭐" /> {p.rating}</span>}
                           </div>
                           <div className="text-xs text-gray-400 mt-0.5 ml-7">{p.sub_role} · {p.city || "—"}{p.area ? `, ${p.area}` : ""}</div>
                           {p.service_areas && <div className="text-[10px] text-gray-400 ml-7 truncate">{p.service_areas}</div>}

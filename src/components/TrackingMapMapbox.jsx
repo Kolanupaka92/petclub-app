@@ -5,19 +5,20 @@
  * Used by TrackingMap.jsx (router) when session.phone starts with "+1".
  *
  * QA checklist:
- * ✅ Call professional button  — tel: link with pro phone
- * ✅ ID Verified badge         — in header alongside live indicator
- * ✅ Distance chip             — haversine km, updates on every GPS tick
- * ✅ No-token fallback         — branded "on the way" card, no blank screen
- * ✅ Waiting-for-location UI   — gentle animation while pro hasn't shared yet
- * ✅ ETA pill                  — live Mapbox directions, updates on every GPS tick
- * ✅ Animated dashed route     — frame-accurate dasharray animation
- * ✅ Dual markers              — customer home pin + pulsing pro dot
- * ✅ Bounds auto-fit           — both markers always in view
+ * Call professional button  — tel: link with pro phone
+ * ID Verified badge         — in header alongside live indicator
+ * Distance chip             — haversine km, updates on every GPS tick
+ * No-token fallback         — branded "on the way" card, no blank screen
+ * Waiting-for-location UI   — gentle animation while pro hasn't shared yet
+ * ETA pill                  — live Mapbox directions, updates on every GPS tick
+ * Animated dashed route     — frame-accurate dasharray animation
+ * Dual markers              — customer home pin + pulsing pro dot
+ * Bounds auto-fit           — both markers always in view
  */
 import { useEffect, useRef, useState, useCallback } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
+import { Glyph } from "./Icon.jsx";
 
 const _stripBom = (v) => (v || '').replace(/^﻿/, '').trim();
 const BASE  = _stripBom(import.meta.env.VITE_API_URL) || "https://api.mypetclub.app/api";
@@ -25,6 +26,7 @@ const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || "";
 
 // Closed lookup maps — only these exact keys are valid service types.
 // Using a closed map (not user input) guarantees color/icon are safe constants.
+const HOME_PIN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
 const SVC_ICON  = { Groomer: "✂️", Trainer: "🐕‍🦺", Vet: "🏥" };
 const SVC_COLOR = { Groomer: "#7c3aed", Trainer: "#ea580c", Vet: "#059669" };
 const SVC_LABEL = { Groomer: "Groomer", Trainer: "Trainer", Vet: "Veterinarian" };
@@ -68,8 +70,9 @@ function makeProEl(svcType) {
 function makeCustEl() {
   const el = document.createElement("div");
   const pin = document.createElement("div");
-  pin.style.cssText = "width:44px;height:44px;border-radius:50%;background:#f97316;border:3px solid #fff;box-shadow:0 2px 14px rgba(249,115,22,0.55);display:flex;align-items:center;justify-content:center;font-size:20px;";
-  pin.textContent = "🏠"; // textContent — never renders HTML
+  pin.style.cssText = "width:44px;height:44px;border-radius:50%;background:#f97316;border:3px solid #fff;box-shadow:0 2px 14px rgba(249,115,22,0.55);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;";
+  // Constant SVG markup (no user data), so innerHTML is safe here.
+  pin.innerHTML = HOME_PIN_SVG;
   el.appendChild(pin);
   return el;
 }
@@ -133,7 +136,7 @@ function NoTokenFallback({ svcType, svcColor }) {
             width:42, height:42, borderRadius:12, flexShrink:0,
             background:`linear-gradient(135deg, ${svcColor}, ${svcColor}cc)`,
             display:"flex", alignItems:"center", justifyContent:"center", fontSize:20,
-          }}>{SVC_ICON[svcType] || "👤"}</div>
+          }}><Glyph e={SVC_ICON[svcType] || "👤"} /></div>
           <div style={{ flex:1 }}>
             <div style={{ fontSize:11, fontWeight:700, color:"#374151" }}>
               Your {SVC_LABEL[svcType] || "Professional"} is
@@ -365,7 +368,7 @@ export default function TrackingMapMapbox({ booking, onClose }) {
             backdropFilter:"blur(10px)", border:"1px solid rgba(255,255,255,0.1)",
             display:"flex", alignItems:"center", gap:8,
           }}>
-            <span style={{ fontSize:14 }}>📍</span>
+            <span style={{ fontSize:14 }}><Glyph e="📍" /></span>
             <div>
               <div style={{ color:"#fff", fontWeight:800, fontSize:12 }}>{distanceKm} km away</div>
               <div style={{ color:"rgba(255,255,255,0.45)", fontSize:10 }}>Nearest verified pro</div>
@@ -398,7 +401,7 @@ function Header({ proName, svcIcon, booking, onClose, statusDot }) {
       <div style={{ flex:1, minWidth:0 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
           <span style={{ color:"#fff", fontWeight:800, fontSize:15, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
-            {svcIcon} {proName}
+            <Glyph e={svcIcon} /> {proName}
           </span>
           {/* ID Verified badge */}
           <span style={{
@@ -449,7 +452,7 @@ function BottomBar({ proName, proPhone, svcColor, eta, distanceKm }) {
         <div style={{ textAlign:"center" }}>
           <div style={{ color:"rgba(255,255,255,0.4)", fontSize:9, fontWeight:800,
             letterSpacing:1.5, textTransform:"uppercase", marginBottom:2 }}>Status</div>
-          <div style={{ color: svcColor, fontSize:13, fontWeight:800 }}>En Route 🚗</div>
+          <div style={{ color: svcColor, fontSize:13, fontWeight:800 }}>En Route <Glyph e="🚗" /></div>
         </div>
         {distanceKm !== null && <>
           <div style={{ width:1, height:36, background:"rgba(255,255,255,0.1)" }}/>
@@ -473,7 +476,7 @@ function BottomBar({ proName, proPhone, svcColor, eta, distanceKm }) {
             whiteSpace:"nowrap",
           }}
         >
-          📞 Call {proName}
+          <Glyph e="📞" /> Call {proName}
         </a>
       ) : (
         <div style={{
@@ -481,7 +484,7 @@ function BottomBar({ proName, proPhone, svcColor, eta, distanceKm }) {
           fontWeight:700, fontSize:12, borderRadius:16, padding:"14px 16px",
           flexShrink:0, whiteSpace:"nowrap",
         }}>
-          📞 No phone
+          <Glyph e="📞" /> No phone
         </div>
       )}
     </div>

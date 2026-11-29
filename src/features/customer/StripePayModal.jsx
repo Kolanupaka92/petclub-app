@@ -4,6 +4,7 @@ import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { api } from "../../api.js";
 import { Spinner, Modal } from "./ui.jsx";
+import { Glyph } from "../../components/Icon.jsx";
 
 // Module-level cache — loadStripe must only be called once per publishable key
 let _stripePromise = null;
@@ -50,7 +51,7 @@ function PayForm({ amountLabel, onPaid, onError }) {
           {paying ? <Spinner sm /> : `Pay ${amountLabel}`}
         </button>
       )}
-      <p className="text-[10px] text-gray-400 text-center mt-3">🔒 Secured by Stripe. Card details never touch PETclub servers.</p>
+      <p className="text-[10px] text-gray-400 text-center mt-3"><Glyph e="🔒" /> Secured by Stripe. Card details never touch PETclub servers.</p>
     </div>
   );
 }
@@ -94,7 +95,7 @@ export default function StripePayModal({ booking, onClose, onPaid, showToast }) 
 
       {state.phase === "coming_soon" && (
         <div className="text-center py-6">
-          <div className="text-4xl mb-3">💳</div>
+          <div className="text-4xl mb-3"><Glyph e="💳" /></div>
           <h4 className="font-extrabold text-gray-900 mb-1">Card payments coming soon</h4>
           <p className="text-sm text-gray-500 mb-5">In-app card payment is almost ready in your region. For now, pay your professional at the time of service.</p>
           <button onClick={onClose} className="btn-primary w-auto px-8 inline-flex">Got it</button>
@@ -116,7 +117,7 @@ export default function StripePayModal({ booking, onClose, onPaid, showToast }) 
         }}>
           <PayForm
             amountLabel={amountLabel}
-            onPaid={() => { showToast("✅ Payment successful!"); onPaid(); }}
+            onPaid={() => { showToast("Payment successful!"); onPaid(); }}
             onError={(e) => showToast(e.message || "Payment failed", "error")}
           />
         </Elements>
