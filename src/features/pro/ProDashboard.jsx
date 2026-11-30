@@ -374,7 +374,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
         </div>
       </aside>
 
-      <main className="flex-1 md:ml-60 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-8 min-h-[100dvh]">
+      <main className="flex-1 min-w-0 md:ml-60 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-8 min-h-[100dvh]">
         {/* Toast */}
         {toast.msg && (
           <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 text-sm font-medium px-5 py-3 rounded-full shadow-xl ${toast.type === "error" ? "bg-red-600 text-white" : "bg-gray-900 text-white"}`}>

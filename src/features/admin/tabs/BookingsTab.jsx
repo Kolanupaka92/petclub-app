@@ -60,7 +60,7 @@ export function BookingsTab({ bSearch, bService, bStatus, bookings, currencySymb
               {SERVICE_TYPES.map(t => (
                 <button key={t} onClick={() => setBService(t)}
                   className={`text-xs font-semibold px-3 py-2 rounded-full whitespace-nowrap transition shrink-0 ${bService === t ? "bg-orange-500 text-white shadow-sm" : "bg-white border border-gray-200 text-gray-600"}`}>
-                  {t === "All" ? "All Services" : `${({Groomer:"✂️",Trainer:"🐕‍🦺",Vet:"🏥",Walker:"🦮",Boarding:"🏠"})[t]} ${t}`}
+                  {t === "All" ? "All Services" : <><Glyph e={({Groomer:"✂️",Trainer:"🐕‍🦺",Vet:"🏥",Walker:"🦮",Boarding:"🏠"})[t]} /> {t}</>}
                 </button>
               ))}
             </div>
