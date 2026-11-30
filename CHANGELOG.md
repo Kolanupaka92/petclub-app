@@ -1,3 +1,10 @@
+## [1.54.2](https://github.com/Kolanupaka92/petclub-app/compare/v1.54.1...v1.54.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ui:** admin and pro dashboards no longer wider than a phone ([d51f317](https://github.com/Kolanupaka92/petclub-app/commit/d51f317ef390de2304915105f615f34bec26e99a))
+
 ## [1.54.1](https://github.com/Kolanupaka92/petclub-app/compare/v1.54.0...v1.54.1) (2026-11-29)
 
 # [1.54.0](https://github.com/Kolanupaka92/petclub-app/compare/v1.53.0...v1.54.0) (2026-11-29)
