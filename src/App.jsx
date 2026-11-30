@@ -4,7 +4,8 @@ import { api } from "./api.js";
 import { ProfessionalOnboarding } from "./features/pro/ProOnboarding.jsx";
 import { ProfessionalDashboard } from "./features/pro/ProDashboard.jsx";
 import { AdminDashboard } from "./features/admin/AdminDashboard.jsx";
-import { Spinner } from "./shared/ui.jsx";
+import { SkeletonDashboard } from "./shared/ui.jsx";
+import { rColor } from "./shared/proData.js";
 
 export default function ProApp({ session, onLogout }) {
   const [profileChecked,  setProfileChecked]  = useState(false);
@@ -26,7 +27,7 @@ export default function ProApp({ session, onLogout }) {
     }).catch(() => { setNeedsOnboarding(false); setProfileChecked(true); });
   }, [session.id]); // depend on stable ID, not the whole object, to avoid repeat spinner
 
-  if (!profileChecked) return <Spinner full/>;
+  if (!profileChecked) return <SkeletonDashboard label="Loading your dashboard" header={session.role === "admin" ? undefined : rColor(session.subRole)} />;
   if (session.role === "admin")  return <AdminDashboard   session={session} onLogout={onLogout}/>;
   if (needsOnboarding)           return <ProfessionalOnboarding session={enrichedSession} onComplete={() => setNeedsOnboarding(false)}/>;
   return <ProfessionalDashboard session={enrichedSession} onLogout={onLogout}/>;

@@ -4,8 +4,9 @@ import { getGreeting, SERVICES, speciesEmoji, daysUntil } from "../customerData.
 import { Glyph } from "../../../components/Icon.jsx";
 import { fmtDate } from "../../../data/mockData.js";
 import { Bdg } from "../ui.jsx";
+import { SkeletonList } from "../../../shared/ui.jsx";
 
-export function Home({ allUpcoming, firstName, goTo, loadingPets, loyaltyData, myBookings, numLocale, openPet, pets, setBookingForm, setBookingStep, setForm, setModal, totalRecs }) {
+export function Home({ bookingsLoaded, allUpcoming, firstName, goTo, loadingPets, loyaltyData, myBookings, numLocale, openPet, pets, setBookingForm, setBookingStep, setForm, setModal, totalRecs }) {
   return (<div className="animate-fade-in">
       {/* Hero — full-bleed gradient */}
       <div className="relative bg-brand-gradient overflow-hidden px-5 pt-6 pb-12">
@@ -19,13 +20,13 @@ export function Home({ allUpcoming, firstName, goTo, loadingPets, loyaltyData, m
           {/* Stats row */}
           <div className="flex gap-2.5">
             {[
-              { v: pets.length,        l: "Pets",     onClick: () => goTo("pets") },
-              { v: totalRecs,          l: "Records",  onClick: () => pets[0] ? openPet(pets[0].id) : null },
-              { v: myBookings.length,  l: "Bookings", onClick: () => goTo("bookings") },
+              { v: pets.length,        l: "Pets",     loading: loadingPets,     onClick: () => goTo("pets") },
+              { v: totalRecs,          l: "Records",  loading: loadingPets,     onClick: () => pets[0] ? openPet(pets[0].id) : null },
+              { v: myBookings.length,  l: "Bookings", loading: !bookingsLoaded, onClick: () => goTo("bookings") },
             ].map(s => (
               <button key={s.l} onClick={s.onClick}
                 className="flex-1 bg-white/20 active:bg-white/30 backdrop-blur-sm rounded-2xl py-3 px-1 text-center border border-white/15 transition-all">
-                <div className="text-2xl font-black text-white leading-none">{s.v}</div>
+                <div className="text-2xl font-black text-white leading-none">{s.loading ? <span className="inline-block w-7 h-6 rounded-md bg-white/30 animate-pulse align-middle" /> : s.v}</div>
                 <div className="text-[10px] text-orange-100/90 font-semibold mt-1">{s.l}</div>
               </button>
             ))}
@@ -107,6 +108,7 @@ export function Home({ allUpcoming, firstName, goTo, loadingPets, loyaltyData, m
         </div>
 
         {/* Recent bookings */}
+        {!bookingsLoaded && <SkeletonList count={2} label="Loading bookings" />}
         {myBookings.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-2.5">

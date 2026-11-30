@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { api } from "../../api.js";
 import { fmtDate } from "../../shared/proData.js";
-import { Modal, Inp, Spinner, PawLogo } from "../../shared/ui.jsx";
+import { Modal, Inp, PawLogo, SkeletonDashboard } from "../../shared/ui.jsx";
 import { Glyph } from "../../components/Icon.jsx";
 import { OverviewTab } from "./tabs/OverviewTab.jsx";
 import { VerifyTab } from "./tabs/VerifyTab.jsx";
@@ -360,7 +360,7 @@ export const AdminDashboard = ({ session, onLogout }) => {
     { id:"dbhealth", icon:"🗄️", label:"DB" },
   ];
 
-  if (loading) return <Spinner full/>;
+  if (loading) return <SkeletonDashboard label="Loading admin dashboard" stats={4} />;
 
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-800 text-sm">

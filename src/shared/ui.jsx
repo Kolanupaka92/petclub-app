@@ -119,3 +119,57 @@ export const PhotoUpload = ({ value, onChange, label = "Upload photo", hint = "J
     </div>
   );
 };
+
+/* ── Loading skeletons ──────────────────────────────────────────────
+ * Placeholder shapes shown while data loads, so a screen never flashes an
+ * empty state ("No bookings yet") or a wrong count before the real data
+ * arrives. Announced to screen readers as a busy region.
+ */
+export const Skeleton = ({ h = "h-4", w = "w-full", cls = "" }) => (
+  <div className={`${h} ${w} skeleton-shimmer rounded-xl ${cls}`} />
+);
+
+const Busy = ({ label = "Loading", className = "", children }) => (
+  <div role="status" aria-busy="true" aria-label={label} className={className}>{children}</div>
+);
+
+export const SkeletonCard = () => (
+  <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-3">
+    <div className="flex items-center gap-3">
+      <Skeleton h="h-10" w="w-10" cls="shrink-0" />
+      <div className="flex-1 space-y-2"><Skeleton h="h-4" w="w-3/4" /><Skeleton h="h-3" w="w-1/2" /></div>
+    </div>
+    <Skeleton h="h-3" w="w-full" /><Skeleton h="h-3" w="w-2/3" />
+  </div>
+);
+
+export const SkeletonList = ({ count = 3, label }) => (
+  <Busy label={label} className="space-y-3">
+    {Array.from({ length: count }, (_, i) => <SkeletonCard key={i} />)}
+  </Busy>
+);
+
+export const SkeletonStats = ({ count = 3, tall = false }) => (
+  <div className={`grid gap-3 ${count === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+    {Array.from({ length: count }, (_, i) => <Skeleton key={i} h={tall ? "h-28" : "h-20"} cls="rounded-2xl" />)}
+  </div>
+);
+
+/** Whole-dashboard placeholder for pro and admin while their first load runs.
+ *  Matches the real layout (sidebar on desktop, coloured header) so nothing
+ *  jumps or changes colour when the data arrives. */
+export const SkeletonDashboard = ({ label = "Loading dashboard", stats = 3, header = "from-gray-800 to-gray-900" }) => (
+  <Busy label={label} className="min-h-[100dvh] bg-gray-50">
+    <div className="hidden md:block fixed inset-y-0 left-0 w-60 bg-gray-950" />
+    <div className="md:ml-60">
+      <div className="max-w-2xl mx-auto">
+        <div className={`h-36 bg-gradient-to-br ${header}`} />
+        <div className="px-4 -mt-10 space-y-4">
+          <SkeletonStats count={stats} tall />
+          <SkeletonCard />
+          <SkeletonCard />
+        </div>
+      </div>
+    </div>
+  </Busy>
+);

@@ -6,8 +6,9 @@ import { Glyph } from "../../../components/Icon.jsx";
 import { fmtDate } from "../../../data/mockData.js";
 import { SERVICES } from "../customerData.js";
 import { Spinner } from "../ui.jsx";
+import { SkeletonList } from "../../../shared/ui.jsx";
 
-export function BookingsView({ currencySymbol, handlePayNow, myBookings, payLoading, ratedBookings, setBookingForm, setBookingStep, setCancelModal, setCancelReason, setChatBooking, setModal, setMyBookings, setRatingModal, setRatingReview, setRatingVal, setRescheduleDate, setRescheduleModal, setRescheduleTime, setTrackingBooking }) {
+export function BookingsView({ bookingsLoaded, currencySymbol, handlePayNow, myBookings, payLoading, ratedBookings, setBookingForm, setBookingStep, setCancelModal, setCancelReason, setChatBooking, setModal, setMyBookings, setRatingModal, setRatingReview, setRatingVal, setRescheduleDate, setRescheduleModal, setRescheduleTime, setTrackingBooking }) {
     const [bookFilter, setBookFilter] = useState("all");
     const statusMap = {
       searching:         { icon:"🔍", label:"Finding Pro…",      cls:"bg-blue-50 text-blue-700 border-blue-200" },
@@ -61,7 +62,7 @@ export function BookingsView({ currencySymbol, handlePayNow, myBookings, payLoad
           </div>
         )}
 
-        {myBookings.length === 0 ? (
+        {!bookingsLoaded ? <SkeletonList count={3} label="Loading bookings" /> : myBookings.length === 0 ? (
           <div className="text-center py-16">
             <div className="text-5xl mb-4"><Glyph e="📅" /></div>
             <div className="font-bold text-gray-700 text-base mb-1">No bookings yet</div>

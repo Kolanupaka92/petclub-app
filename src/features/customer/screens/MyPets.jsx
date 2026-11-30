@@ -2,8 +2,9 @@
 // Screen split out of PetclubApp.jsx; receives the parent state it uses as props.
 import { Glyph } from "../../../components/Icon.jsx";
 import { speciesEmoji } from "../customerData.js";
+import { SkeletonList } from "../../../shared/ui.jsx";
 
-export function MyPets({ filteredPets, openPet, pets, search, setForm, setModal, setSearch }) {
+export function MyPets({ loadingPets, filteredPets, openPet, pets, search, setForm, setModal, setSearch }) {
   return (<div className="p-4 animate-fade-in">
       <div className="flex items-center justify-between mb-4">
         <div>
@@ -24,7 +25,7 @@ export function MyPets({ filteredPets, openPet, pets, search, setForm, setModal,
         </div>
       )}
 
-      {filteredPets.length === 0 ? (
+      {loadingPets ? <SkeletonList count={2} label="Loading pets" /> : filteredPets.length === 0 ? (
         <div className="text-center py-16 text-gray-300">
           <div className="text-5xl mb-3"><Glyph e="🐾" /></div>
           <div className="font-bold text-gray-500">{search ? "No pets found" : "No pets yet"}</div>

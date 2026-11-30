@@ -10,6 +10,7 @@
  *   VITE_API_URL=https://api.mypetclub.app/api npx vite --port 5174   # in one terminal
  *   node scripts/screens.mjs shots/before        # capture
  *   node scripts/screens.mjs shots/after shots/before   # capture and compare
+ *   SCREENS_DELAY=4000 node scripts/screens.mjs shots/loading  # loading states (slow API)
  *
  * Exits non-zero on a runtime error, an error screen, or (when comparing) any
  * screen whose pixels changed.
@@ -21,6 +22,7 @@ import path from "path";
 const BASE = process.env.SCREENS_URL || "http://localhost:5174";
 const OUT = process.argv[2] || "shots/latest";
 const COMPARE = process.argv[3];
+const DELAY = Number(process.env.SCREENS_DELAY || 0); // slow every API reply to capture loading states
 const NOW = new Date("2026-11-29T09:30:00Z").getTime();
 const iso = d => new Date(NOW + d * 864e5).toISOString();
 
@@ -69,7 +71,10 @@ const browser = await chromium.launch({ channel: "chrome" });
 for (const [label, role, extra, tabs, desktop] of SCREENS.filter(s => !process.env.SCREENS_ONLY || process.env.SCREENS_ONLY.split(",").includes(s[0]))) {
   const ctx = await browser.newContext(desktop ? { viewport: { width: 1366, height: 860 } } : { ...devices["iPhone 13"], deviceScaleFactor: 2 });
   await ctx.route(u => u.hostname === "api.mypetclub.app" || u.port === "5000",
-    r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fixture(role)) }));
+    async r => {
+      if (DELAY) await new Promise(res => setTimeout(res, DELAY));
+      await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fixture(role)) }).catch(() => {});
+    });
   await ctx.route(u => !["localhost", "127.0.0.1"].includes(u.hostname) && u.hostname !== "api.mypetclub.app", r => r.abort());
   await ctx.addInitScript(s => localStorage.setItem("petclub_session", JSON.stringify(s)),
     { phone: "+919876543210", email: "ravi@example.com", name: role === "customer" ? "Ravi Kumar" : "Asha K", role, verificationStatus: "approved", ...extra });
@@ -80,10 +85,10 @@ for (const [label, role, extra, tabs, desktop] of SCREENS.filter(s => !process.e
   page.on("pageerror", e => problems.push(`${label}: ${e.message}`));
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::|ERR_/.test(m.text())) problems.push(`${label} console: ${m.text().slice(0, 200)}`); });
   await page.goto(BASE + "/", { waitUntil: "load" });
-  await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+  if (!DELAY) await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
   await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" });
   await page.waitForTimeout(1200);
-  for (const t of tabs) {
+  for (const t of (DELAY ? tabs.slice(0, 1) : tabs)) {
     const btn = page.locator(`button:has-text("${t}")`).last();
     if (await btn.count()) { await btn.click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(700); }
     await page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll("*").forEach(e => { if (e.scrollLeft) e.scrollLeft = 0; }); });

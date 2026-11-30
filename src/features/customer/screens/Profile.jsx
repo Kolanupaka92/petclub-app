@@ -4,7 +4,7 @@ import { Glyph } from "../../../components/Icon.jsx";
 import { api } from "../../../api.js";
 import { speciesEmoji } from "../customerData.js";
 
-export function Profile({ goTo, isUSD, loyaltyData, myBookings, numLocale, openPet, pets, redeemLoading, refreshLoyalty, session, setEditAddrMeta, setEditEmailErr, setForm, setModal, setRedeemLoading, setShowLoyaltyExplainer, showToast, totalRecs, userInfo }) {
+export function Profile({ bookingsLoaded, goTo, isUSD, loyaltyData, myBookings, numLocale, openPet, pets, redeemLoading, refreshLoyalty, session, setEditAddrMeta, setEditEmailErr, setForm, setModal, setRedeemLoading, setShowLoyaltyExplainer, showToast, totalRecs, userInfo }) {
     const initials = (userInfo.name || "P").split(" ").map(w => w[0]).join("").toUpperCase().slice(0,2);
     return (
     <div className="p-4 animate-fade-in pb-28">
@@ -80,7 +80,7 @@ export function Profile({ goTo, isUSD, loyaltyData, myBookings, numLocale, openP
           {[
             { v: pets.length,        l: "Pets",     icon: "🐾", bg: "bg-orange-50", tc: "text-orange-500", onClick: () => goTo("pets") },
             { v: totalRecs,          l: "Records",  icon: "📋", bg: "bg-blue-50",   tc: "text-blue-600",   onClick: () => pets[0] ? openPet(pets[0].id) : null },
-            { v: myBookings.length,  l: "Bookings", icon: "📅", bg: "bg-violet-50", tc: "text-violet-600", onClick: () => goTo("bookings") },
+            { v: bookingsLoaded ? myBookings.length : "—",  l: "Bookings", icon: "📅", bg: "bg-violet-50", tc: "text-violet-600", onClick: () => goTo("bookings") },
           ].map(s => (
             <button key={s.l} onClick={s.onClick}
               className={`${s.bg} rounded-2xl p-3 text-center active:scale-95 transition-all`}>

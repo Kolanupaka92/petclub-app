@@ -97,6 +97,9 @@ export default function PetclubApp({ session, onLogout }) {
   const [search, setSearch] = useState("");
   const [loadingPets, setLoadingPets] = useState(true);
   const [myBookings, setMyBookings] = useState([]);
+  // false until the first bookings fetch settles, so screens show skeletons
+  // instead of "No bookings yet" while the request is in flight
+  const [bookingsLoaded, setBookingsLoaded] = useState(false);
   // React Query: same shape as before — `loyaltyData` is the raw response when
   // the call succeeded, else null (the API returns 403 for non-customers, and
   // every read site already guards with `loyaltyData?.` / `loyaltyData &&`).
@@ -164,7 +167,7 @@ export default function PetclubApp({ session, onLogout }) {
       // reach the database.
       setApiMode(true);
     }).catch(() => {}).finally(() => setLoadingPets(false));
-    api.getBookings().then(r => setMyBookings(r.bookings || [])).catch(() => {});
+    api.getBookings().then(r => setMyBookings(r.bookings || [])).catch(() => {}).finally(() => setBookingsLoaded(true));
     // Loyalty fetch now handled by useLoyalty() (React Query) above; the
     // is_new_member welcome modal is triggered by its own effect below.
     // Service catalog fetch now handled by useServiceCatalog() (React Query) above.
@@ -652,12 +655,12 @@ export default function PetclubApp({ session, onLogout }) {
     <div className="app-shell">
       <Header allUpcoming={allUpcoming} firstName={firstName} setModal={setModal} setNotifications={setNotifications} setShowNotifs={setShowNotifs} setUnreadCount={setUnreadCount} unreadCount={unreadCount} />
       <main className="safe-bottom min-h-[100dvh]">
-        {view === "home"      && <Home allUpcoming={allUpcoming} firstName={firstName} goTo={goTo} loadingPets={loadingPets} loyaltyData={loyaltyData} myBookings={myBookings} numLocale={numLocale} openPet={openPet} pets={pets} setBookingForm={setBookingForm} setBookingStep={setBookingStep} setForm={setForm} setModal={setModal} totalRecs={totalRecs} />}
-        {view === "bookings"  && <BookingsView currencySymbol={currencySymbol} handlePayNow={handlePayNow} myBookings={myBookings} payLoading={payLoading} ratedBookings={ratedBookings} setBookingForm={setBookingForm} setBookingStep={setBookingStep} setCancelModal={setCancelModal} setCancelReason={setCancelReason} setChatBooking={setChatBooking} setModal={setModal} setMyBookings={setMyBookings} setRatingModal={setRatingModal} setRatingReview={setRatingReview} setRatingVal={setRatingVal} setRescheduleDate={setRescheduleDate} setRescheduleModal={setRescheduleModal} setRescheduleTime={setRescheduleTime} setTrackingBooking={setTrackingBooking} />}
+        {view === "home"      && <Home bookingsLoaded={bookingsLoaded} allUpcoming={allUpcoming} firstName={firstName} goTo={goTo} loadingPets={loadingPets} loyaltyData={loyaltyData} myBookings={myBookings} numLocale={numLocale} openPet={openPet} pets={pets} setBookingForm={setBookingForm} setBookingStep={setBookingStep} setForm={setForm} setModal={setModal} totalRecs={totalRecs} />}
+        {view === "bookings"  && <BookingsView bookingsLoaded={bookingsLoaded} currencySymbol={currencySymbol} handlePayNow={handlePayNow} myBookings={myBookings} payLoading={payLoading} ratedBookings={ratedBookings} setBookingForm={setBookingForm} setBookingStep={setBookingStep} setCancelModal={setCancelModal} setCancelReason={setCancelReason} setChatBooking={setChatBooking} setModal={setModal} setMyBookings={setMyBookings} setRatingModal={setRatingModal} setRatingReview={setRatingReview} setRatingVal={setRatingVal} setRescheduleDate={setRescheduleDate} setRescheduleModal={setRescheduleModal} setRescheduleTime={setRescheduleTime} setTrackingBooking={setTrackingBooking} />}
         {view === "plans"     && <PlansView isUSD={isUSD} currencySymbol={currencySymbol} numLocale={numLocale} showToast={showToast} />}
-        {view === "pets"      && <MyPets filteredPets={filteredPets} openPet={openPet} pets={pets} search={search} setForm={setForm} setModal={setModal} setSearch={setSearch} />}
+        {view === "pets"      && <MyPets loadingPets={loadingPets} filteredPets={filteredPets} openPet={openPet} pets={pets} search={search} setForm={setForm} setModal={setModal} setSearch={setSearch} />}
         {view === "petDetail" && <PetDetail activeTab={activeTab} goTo={goTo} isUSD={isUSD} openHealthScan={openHealthScan} pet={pet} setActiveTab={setActiveTab} setBookingForm={setBookingForm} setBookingStep={setBookingStep} setForm={setForm} setModal={setModal} />}
-        {view === "profile"   && <Profile goTo={goTo} isUSD={isUSD} loyaltyData={loyaltyData} myBookings={myBookings} numLocale={numLocale} openPet={openPet} pets={pets} redeemLoading={redeemLoading} refreshLoyalty={refreshLoyalty} session={session} setEditAddrMeta={setEditAddrMeta} setEditEmailErr={setEditEmailErr} setForm={setForm} setModal={setModal} setRedeemLoading={setRedeemLoading} setShowLoyaltyExplainer={setShowLoyaltyExplainer} showToast={showToast} totalRecs={totalRecs} userInfo={userInfo} />}
+        {view === "profile"   && <Profile bookingsLoaded={bookingsLoaded} goTo={goTo} isUSD={isUSD} loyaltyData={loyaltyData} myBookings={myBookings} numLocale={numLocale} openPet={openPet} pets={pets} redeemLoading={redeemLoading} refreshLoyalty={refreshLoyalty} session={session} setEditAddrMeta={setEditAddrMeta} setEditEmailErr={setEditEmailErr} setForm={setForm} setModal={setModal} setRedeemLoading={setRedeemLoading} setShowLoyaltyExplainer={setShowLoyaltyExplainer} showToast={showToast} totalRecs={totalRecs} userInfo={userInfo} />}
       </main>
       <BottomNav NAV={NAV} goTo={goTo} view={view} />
       {toast && <Toast msg={toast.msg} type={toast.type} onDone={() => setToast(null)} />}

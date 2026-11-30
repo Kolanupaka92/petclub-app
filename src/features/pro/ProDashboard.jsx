@@ -6,7 +6,7 @@ import { bufferPosition, saveTokenToGpsDb } from "../../utils/gpsBuffer.js";
 import WhatsAppFAB from "../../components/WhatsAppFAB.jsx";
 import ChatModal from "../../components/ChatModal.jsx";
 import { rIcon, rColor, getIdTypes, ROLE_CONFIG } from "../../shared/proData.js";
-import { Modal, Inp, Sel, Txta, Spinner, PhotoUpload, PawLogo } from "../../shared/ui.jsx";
+import { Modal, Inp, Sel, Txta, PhotoUpload, PawLogo, SkeletonDashboard } from "../../shared/ui.jsx";
 import { Glyph } from "../../components/Icon.jsx";
 import { HomeTab } from "./tabs/HomeTab.jsx";
 import { RequestsTab } from "./tabs/RequestsTab.jsx";
@@ -334,7 +334,7 @@ export const ProfessionalDashboard = ({ session, onLogout }) => {
     { id:"profile",  icon:"👤", label:"Profile" },
   ];
 
-  if (loading) return <Spinner full/>;
+  if (loading) return <SkeletonDashboard label="Loading your dashboard" header={rColor(session.subRole)} />;
 
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-800 text-sm">

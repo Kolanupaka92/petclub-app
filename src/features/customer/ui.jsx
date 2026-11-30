@@ -4,14 +4,8 @@ import * as ui from "../../shared/styles.js";
 
 export const Spinner = ({ sm }) => <div className={`border-2 border-orange-400 border-t-transparent rounded-full animate-spin ${sm ? "w-4 h-4" : "w-8 h-8"}`} />;
 
-export const Skeleton = ({ h = "h-4", w = "w-full", cls = "" }) => <div className={`${h} ${w} bg-gray-200 rounded-xl animate-pulse ${cls}`} />;
-
-export const SkeletonCard = () => (
-  <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-3">
-    <div className="flex items-center gap-3"><Skeleton h="h-10" w="w-10" cls="rounded-xl shrink-0"/><div className="flex-1 space-y-2"><Skeleton h="h-4" w="w-3/4"/><Skeleton h="h-3" w="w-1/2"/></div></div>
-    <Skeleton h="h-3" w="w-full"/><Skeleton h="h-3" w="w-2/3"/>
-  </div>
-);
+// One set of loading skeletons for the whole app.
+export { Skeleton, SkeletonCard, SkeletonList, SkeletonStats } from "../../shared/ui.jsx";
 
 export const Bdg = ({ text, cls }) => <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${cls}`}>{text}</span>;
 
