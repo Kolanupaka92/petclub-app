@@ -1,3 +1,10 @@
+# [1.55.0](https://github.com/Kolanupaka92/petclub-app/compare/v1.54.2...v1.55.0) (2026-11-30)
+
+
+### Features
+
+* **ui:** loading skeletons instead of empty states and spinners ([ff65bef](https://github.com/Kolanupaka92/petclub-app/commit/ff65bef85ce3b349e06e54406ab85f264348434b))
+
 ## [1.54.2](https://github.com/Kolanupaka92/petclub-app/compare/v1.54.1...v1.54.2) (2026-11-30)
 
 

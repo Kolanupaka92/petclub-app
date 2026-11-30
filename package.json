@@ -1,7 +1,7 @@
 {
   "name": "petclub-app",
   "private": true,
-  "version": "1.54.2",
+  "version": "1.55.0",
   "author": "Sai Kolanupaka",
   "type": "module",
   "scripts": {
